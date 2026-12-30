@@ -1,10 +1,10 @@
 {
-  "version": "0.1.1",
-  "release": "ea88161c98356074",
+  "version": "0.1.2",
+  "release": "73385f2a92f08e52",
   "files": {
-    "index.html": "8477daa2570b8acb2de793872c18d441ab1d308977beca3852e8b3dfa10545aa",
-    "yacktail.html": "f91f9dedbdedd0513b0d3a3a1163b077d73e92ca0612d5938244eba62c70ab26",
-    "information.html": "26447f6a8b097d0e4301c04a85e03aee3a2335a92e8f84d06524a0091042b6dc",
+    "index.html": "b9a59a341fc2a665bbb64c0676ef3f56d740828e834dcf7b9f2bee47ca638c7d",
+    "yacktail.html": "761c8d8309a71c931fe78abc364141de916473d803a2ebeb5a70d9f524163f06",
+    "information.html": "7a57232333b243956325cb234a5c4539b60123573711d9d5894ed95de0407556",
     "manifest.webmanifest": "36217302b2fdae841c555412743559820d57eb543ce61f95946db36def63cd0c",
     "pwa.js": "df79b5b5e81898b00a9263dfef3cb68b2c6d1bf5168a89e5642b4c2d0a540424",
     "offline.html": "0713b721b38c3d077f9b32daaa009762f9ea7da4750f83800fa8c41395d628e2",

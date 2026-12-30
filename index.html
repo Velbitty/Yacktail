@@ -113,6 +113,8 @@ input::placeholder{opacity:1;color:var(--pencil)}
 .notice{gap:10px;padding:18px 0;border-block:1px solid var(--line);margin-top:32px;color:var(--pencil);font-size:14px}
 .notice>.i{width:19px;height:19px}
 .usage-label{display:block;margin-bottom:2px;color:var(--ink);font-weight:640}
+.usage-label a{white-space:nowrap;color:var(--blue);text-decoration:underline;text-underline-offset:3px}
+.usage-label a:hover{color:var(--focus);text-decoration-thickness:2px}
 #results:not([hidden]) + .notice #usage{display:none}
 .sources{margin-left:auto;white-space:nowrap;font-weight:580}
 .foot{padding-top:18px;font-size:13px;color:var(--pencil);gap:10px}
@@ -225,6 +227,21 @@ dialog[open]{display:flex;flex-direction:column}
 dialog::backdrop{background:#10182873;backdrop-filter:blur(3px)}
 body:has(dialog[open]){overflow:hidden}
 .dialog-head{padding:18px 24px 14px;border-bottom:1px solid var(--faint);gap:12px}
+#usage-info{width:min(426px,calc(100% - 28px));max-height:86vh;max-height:min(86dvh,610px)}
+#usage-info .dialog-head{padding:11px 12px 11px 20px;flex:none}
+#usage-title{margin:0;font-size:19px;line-height:1.4}
+.usage-body{padding:17px 20px 20px;font-size:15px;line-height:1.6;overflow-y:auto;overscroll-behavior:contain}
+.usage-body:focus-visible{outline-offset:-3px}
+.usage-body h3{font-size:14px;color:var(--green);line-height:1.4}
+.usage-body section+section{border-top:1px solid var(--faint);padding-top:15px;margin-top:15px}
+.usage-body section+section h3{color:var(--blue)}
+.usage-question{font-size:16px;font-weight:690;margin:5px 0;line-height:1.45}
+.usage-limit{font-size:14px;margin-top:16px;background:var(--soft);padding:11px 13px;border-radius:10px}
+@media(max-width:400px){
+  #usage-info .dialog-head{padding:8px 9px 8px 16px}
+  #usage-title{font-size:18px}
+  .usage-body{padding:14px 16px 16px}
+}
 #modal-body{padding:20px 24px 24px;overflow-y:auto;overscroll-behavior:contain}
 #modal-body .prose>:first-child{margin-top:0}
 #modal-body .tag-grid{margin-top:14px}
@@ -381,6 +398,7 @@ textarea{resize:vertical}
 }
 @media(prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
 @media print{
+  .usage-label a{color:inherit;text-decoration:none}
   :root,:root[data-theme=dark]{--ink:#121722;--pencil:#344054;--sheet:white;--paper:white;--faint:#ccc;--hover:#eee;--line:#bbb;--caution-bg:#fff;--alert-bg:#fff;--danger:#902310;--caution:#764710;--on:#fff;--soft:#eee;--blue:#164e71;color-scheme:light}
   body{padding:0;font-size:11pt}
   .tools,.foot,.query-area,.add-row,.buttons,button:not(.chip),.links,summary:after,.chip .i{display:none!important}
@@ -554,7 +572,7 @@ textarea{resize:vertical}
   <path d="M35 1.8q.5 6 5.2 6.7Q35.6 9 35 15q-.8-5.9-5.4-6.5Q34 7.7 35 1.8Z" fill="currentColor" stroke-width="1.6"/>
   <path d="M30 29.8v8m-4-4h8" stroke-width="2.6"/>
 </svg>
-<span>Yacktail</span><small>v0.1.1</small></a>
+<span>Yacktail</span><small>v0.1.2</small></a>
   <div class="tools">
     <button type="button" class="install" id="install-open" aria-label="앱 설치" title="앱 설치" hidden><svg class="i" aria-hidden="true"><use href="#download"/></svg><span>앱 설치</span></button>
     <button type="button" class="help" id="help-open" aria-label="도움말" title="도움말"><svg class="i" aria-hidden="true"><use href="#help"/></svg></button>
@@ -661,7 +679,7 @@ textarea{resize:vertical}
   <div id="results" hidden></div>
   <div class="notice">
     <svg class="i" aria-hidden="true"><use href="#info"/></svg>
-    <p><span id="usage"><strong class="usage-label">교육용, 참고용, 부작용 확인 및 복약 설명용</strong> 개인별 복약 지도는 제공하지 않습니다.</span> 복용을 시작·변경·중단하기 전에 의사 또는 약사와 상의하세요.</p>
+    <p><span id="usage"><strong class="usage-label">교육용, 참고용, 부작용 확인 및 <a href="#usage-info" aria-haspopup="dialog" aria-controls="usage-info" title="복약 설명과 복약 지도의 차이 보기">복약 설명</a>용</strong> 개인별 복약 지도는 제공하지 않습니다.</span> 복용을 시작·변경·중단하기 전에 의사 또는 약사와 상의하세요.</p>
     <button class="sources" data-about="sources">자료 출처<svg class="i" aria-hidden="true"><use href="#external"/></svg></button>
   </div>
 </main>
@@ -670,6 +688,48 @@ textarea{resize:vertical}
   <div class="dialog-head"><h2 id="modal-heading"></h2><button type="button" id="close" class="icon" aria-label="닫기"><svg class="i" aria-hidden="true"><use href="#cross"/></svg></button></div>
   <div id="modal-body"></div>
 </dialog>
+<dialog id="usage-info" aria-labelledby="usage-title">
+  <div class="dialog-head">
+    <h2 id="usage-title">복약 설명과 복약 지도</h2>
+    <button type="button" class="icon" aria-label="설명 닫기" autofocus><svg class="i" aria-hidden="true"><use href="#cross"/></svg></button>
+  </div>
+  <div class="usage-body" tabindex="0" role="region" aria-label="졸림을 예로 보는 두 가지 질문">
+    <section>
+      <h3>복약 설명</h3>
+      <p class="usage-question">“이 약을 먹으면 왜 졸릴 수 있나요?”</p>
+      <p>Yacktail은 약이 몸에서 어떻게 작용하는지, 졸림이 부작용으로 보고됐는지, 다른 약과 함께 복용하면 왜 더 졸릴 수 있는지 설명합니다.</p>
+    </section>
+    <section>
+      <h3>복약 지도</h3>
+      <p class="usage-question">“저는 낮에 졸린데, 이 약을 저녁에 먹어도 될까요?”</p>
+      <p>약사는 처방 내용과 약의 제형, 함께 복용하는 약, 건강 상태를 확인하고 개인에게 맞는 복용 방법과 주의사항을 안내합니다. 처방을 바꿔야 할 때는 담당 의사와 상의합니다.</p>
+    </section>
+    <p class="usage-limit">앱에 입력한 복용량과 시각은 경과를 살펴보는 데 쓰입니다. 앱은 다음 복용 시각이나 용량, 중단 여부를 정해 주지 않습니다.</p>
+  </div>
+</dialog>
+<script>
+(() => {
+  const box=document.getElementById('usage-info');
+  const content=box.querySelector('.usage-body');
+  // A second dialog preserves the underlying help or install panel and its scroll position.
+  document.addEventListener('click',event=>{
+    const link=event.target.closest('a[href="#usage-info"]');
+    if (!link || event.defaultPrevented) return;
+    event.preventDefault();
+    if (box.open) return;
+    link.focus({preventScroll:true});
+    box.showModal();
+    content.scrollTop=0;
+  });
+  box.querySelector('button').addEventListener('click',()=>box.close());
+  box.addEventListener('click',event=>{
+    if (event.target!==box) return;
+    const r=box.getBoundingClientRect();
+    if (event.clientX<r.left || event.clientX>r.right || event.clientY<r.top || event.clientY>r.bottom) box.close();
+  });
+})();
+</script>
+
 <div class="visually-hidden" id="live" role="status" aria-atomic="true"></div>
 <noscript>약물 검색에는 자바스크립트가 필요합니다. 브라우저에서 허용하고 다시 열어 주세요.</noscript>
 <script>
@@ -3497,7 +3557,7 @@ $('suggestions').onmousedown=e=>e.preventDefault();
 document.addEventListener('pointerdown',e=>{if (!e.target.closest('.query-area')) closePopup();});
 document.addEventListener('focusin',e=>{if (!e.target.closest('.query-area')) closePopup();});
 document.addEventListener('keydown',e=>{
-  if (modal.open || e.isComposing || e.altKey) return;
+  if (document.querySelector('dialog[open]') || e.isComposing || e.altKey) return;
   if (e.target.closest('select,textarea,[contenteditable=true]')) return;
   if ((e.key==='/' && e.target!==query) || ((e.ctrlKey || e.metaKey) && e.key.toLowerCase()==='k')) {
     e.preventDefault();query.focus();query.select();
