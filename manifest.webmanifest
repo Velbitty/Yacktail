@@ -3,7 +3,7 @@
   "name": "Yacktail",
   "short_name": "Yacktail",
   "lang": "ko",
-  "description": "약물의 작용과 상호작용을 확인하는 도구",
+  "description": "교육용, 참고용, 부작용 확인 및 복약 설명용 약물 정보 앱입니다. 개인별 복약 지도는 제공하지 않습니다.",
   "start_url": "./index.html",
   "scope": "./",
   "display": "standalone",

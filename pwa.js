@@ -26,7 +26,7 @@
   open.hidden=false;
   open.onclick=()=>{
     document.getElementById('modal-heading').textContent='Yacktail · 앱 설치';
-    body.innerHTML='<div class="prose"><p class="hypothesis" id="install-state" role="status"></p><h3>홈 화면에 추가</h3><p>Chrome 또는 Edge에서는 브라우저 메뉴의 앱 설치를 선택하세요. iPhone과 iPad에서는 Safari의 공유 메뉴에서 홈 화면에 추가를 선택하세요.</p><p>처음에는 온라인으로 열어 준비 완료를 확인하세요. 설치 후에는 인터넷 없이도 약물 검색과 내장 해설을 이용할 수 있습니다. PubMed와 외부 문서에는 인터넷이 필요합니다.</p><p>입력한 약물과 관찰 기록은 창을 닫거나 새로고침하면 사라집니다.</p><div class="form-controls"><button class="sample" id="install-check">업데이트 확인</button><button id="install-confirm" class="primary" hidden>설치하기</button></div></div>';
+    body.innerHTML='<div class="prose"><p class="hypothesis" id="install-state" role="status"></p><p>'+document.getElementById('usage').innerHTML+'</p><h3>홈 화면에 추가</h3><p>Chrome 또는 Edge에서는 브라우저 메뉴의 앱 설치를 선택하세요. iPhone과 iPad에서는 Safari의 공유 메뉴에서 홈 화면에 추가를 선택하세요.</p><p>처음에는 온라인으로 열어 준비 완료를 확인하세요. 설치 후에는 인터넷 없이도 약물 검색과 내장 해설을 이용할 수 있습니다. PubMed와 외부 문서에는 인터넷이 필요합니다.</p><p>입력한 약물과 관찰 기록은 창을 닫거나 새로고침하면 사라집니다.</p><div class="form-controls"><button class="sample" id="install-check">업데이트 확인</button><button id="install-confirm" class="primary" hidden>설치하기</button></div></div>';
     document.getElementById('install-confirm').onclick=async()=>{
       if (!event) return;
       const request=event;
