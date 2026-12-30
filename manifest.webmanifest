@@ -1,0 +1,32 @@
+{
+  "id": "./",
+  "name": "Yacktail",
+  "short_name": "Yacktail",
+  "lang": "ko",
+  "description": "약물의 작용과 상호작용을 확인하는 도구",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "theme_color": "#f4f5ef",
+  "background_color": "#f4f5ef",
+  "icons": [
+    {
+      "src": "./pwa-icon-192.png",
+      "type": "image/png",
+      "sizes": "192x192",
+      "purpose": "any"
+    },
+    {
+      "src": "./pwa-icon-512.png",
+      "type": "image/png",
+      "sizes": "512x512",
+      "purpose": "any"
+    },
+    {
+      "src": "./pwa-icon-maskable.png",
+      "type": "image/png",
+      "sizes": "512x512",
+      "purpose": "maskable"
+    }
+  ]
+}

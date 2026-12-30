@@ -1,0 +1,17 @@
+{
+  "version": "0.1.0",
+  "release": "d7c32c04a03a3508",
+  "files": {
+    "index.html": "7658c876d6762e3f9856dc21205d759ef29579534b6e712c7e3945630aa24b2e",
+    "yacktail.html": "eb10ecf56cf29983f642351f72522f50cf52493dee8ce2eae14a4473968a7c8f",
+    "information.html": "c760e545ad35dd66684505d8a70bae663088d44c0b3cb968b3ec72713e0f9e55",
+    "manifest.webmanifest": "e8925ff5143607a39e5f35f25a6c0d0abc0637ad17fa23381c7480c9d42979f3",
+    "pwa.js": "6260aa2ff7f1d9e37cdf6d48f9c100faca041770e77e613a12ec639b2a0495dd",
+    "offline.html": "0713b721b38c3d077f9b32daaa009762f9ea7da4750f83800fa8c41395d628e2",
+    "OFL.txt": "d31ddd9f2bed32fd7e302a205cf2380ba0de6529152d239ef99cfb6f261bfc04",
+    "apple-touch-icon.png": "605894773e9414fb16d82073e2616f82af7766da85414dc61ffeac9d0dc89b7d",
+    "pwa-icon-192.png": "36954f5cb338e2bada35469e691de10135076a695a4c699198f12c5a8e49831a",
+    "pwa-icon-512.png": "5e8e3fa30db0e700fcb7bd4c1284ae31cc4c30b16205d8a8b72c04def8d250a8",
+    "pwa-icon-maskable.png": "1a27473ee374c7360c63dacbcba51fdf0529501f2bbd6df902bc129900e49260"
+  }
+}
