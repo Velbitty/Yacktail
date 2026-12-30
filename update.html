@@ -66,7 +66,19 @@ Yacktail</header>
   let promptEvent,registration,latest,active,ready,progress,issue='';
   let checking=false,applying=false,confirmed=false,manual=false,reloadNeeded=false;
   const running=()=>registration?.active?.state==='activated';
-  const waiting=()=>!!(registration?.waiting && running() && ready);
+  let readyWorker=null,lastFailure;
+  const failedNotice='새 파일을 확인할 수 없습니다. 기존 버전을 유지합니다. 잠시 후 다시 확인하세요.';
+  const waiting=()=>!!(registration?.waiting && registration.waiting===readyWorker && running() && ready);
+  // A worker can finish install before its optional metadata reply arrives.
+  // Trust only an installed waiting worker whose exact script is pinned to
+  // the release just fetched. sw.js already verified its pin and every file.
+  function verifiedWaiting(worker) {
+    if (!worker || worker.state!=='installed' || worker!==registration?.waiting || !valid(latest)) return null;
+    const expected=new URL('sw.js',scope);
+    expected.searchParams.set('release',latest.release);
+    if (worker.scriptURL!==expected.href) return null;
+    return {version:latest.version,release:latest.release};
+  }
   const valid=info=>/^\d+\.\d+\.\d+$/.test(info?.version) && /^[0-9a-f]{16}$/.test(info?.release);
   const seen=new WeakSet();
   function compare(a,b) {
@@ -92,7 +104,7 @@ Yacktail</header>
   }
   function paint() {
     const apply=waiting() || reloadNeeded;
-    const fetching=(registration?.installing || (registration?.waiting && !ready)) && !apply;
+    const fetching=(registration?.installing || (registration?.waiting && !waiting() && !issue)) && !apply;
     const busy=applying || checking || !!fetching;
     const next=ready?.version || latest?.version;
     if (!recovery) {
@@ -109,7 +121,7 @@ Yacktail</header>
       next?'서버 v'+next:''
     ].filter(Boolean).join('  ·  ');
     const amount=progress?' · '+progress.completed+'/'+progress.total:'';
-    const asset=progress?.name==='context.bin'?' · 문맥 모델':progress?.name==='yacktail.html'?' · 독립 실행 파일':'';
+    const asset=progress?.name==='context.bin'?' · 문맥 모델':progress?.name==='semantic.bin'?' · 상세 문맥 모델':progress?.name==='sequence.bin'?' · 문진 모델':'';
     const newer=version && next && compare(next,version)>0;
     state.textContent=!supported?'업데이트 확인에는 HTTPS 또는 localhost와 서비스 워커를 지원하는 브라우저가 필요합니다.':
       applying?'새 버전을 적용하고 있습니다.':
@@ -149,7 +161,10 @@ Yacktail</header>
     const [currentInfo,nextInfo]=await Promise.all([describe(current),describe(next)]);
     if (registration.active!==current || registration.waiting!==next) return;
     active=currentInfo;
-    ready=nextInfo;
+    readyWorker=next;
+    ready=nextInfo || verifiedWaiting(next);
+    if (next && !ready && !checking && !issue)
+      issue='설치된 업데이트의 버전을 확인하지 못했습니다. 다시 확인하세요.';
     if (!recovery && active && currentController() && version!==active.version) reloadNeeded=true;
     paint();
   }
@@ -157,7 +172,9 @@ Yacktail</header>
     if (!worker || seen.has(worker)) return;
     seen.add(worker);
     worker.addEventListener('statechange',()=>{
-      if (worker.state==='redundant' && !registration.waiting && worker!==registration.active) {
+      const pin=new URL(worker.scriptURL).searchParams.get('release');
+      if (worker.state==='redundant' && !registration.waiting && worker!==registration.active &&
+          (!latest || !pin || latest.release===pin)) {
         if (!issue) issue='업데이트 파일을 확인하지 못했습니다. 기존 버전을 유지합니다. 잠시 후 다시 확인하세요.';
       }
       // The registration's waiting and active slots change asynchronously.
@@ -198,7 +215,18 @@ Yacktail</header>
       if (reg?.scope===scope) bind(reg);
       const [info]=await Promise.all([fetchRelease(),refresh()]);
       latest=info;
+      if (registration?.waiting && !waiting()) {
+        readyWorker=registration.waiting;
+        ready=verifiedWaiting(readyWorker);
+      }
       if (active?.release===latest.release || ready?.release===latest.release) return;
+      // Reconnecting can race a manual check after a partial release.
+      // Back off only automatic retries of that exact rejected build.
+      if (!byUser && running() && lastFailure?.release===latest.release &&
+          Date.now()-lastFailure.at<60000) {
+        issue=failedNotice;
+        return;
+      }
       if ([version,active?.version,ready?.version].some(v=>v && compare(latest.version,v)<0)) {
         issue='서버가 이전 버전을 응답했습니다. 현재 버전을 유지합니다. 잠시 후 다시 확인하세요.';
         return;
@@ -215,7 +243,9 @@ Yacktail</header>
         '새 버전을 준비하지 못했습니다. 인터넷 연결과 저장 공간을 확인하고 다시 시도하세요.':
         '서버에서 버전을 확인할 수 없습니다. 인터넷 연결을 확인하고 다시 시도하세요.';
     } finally {
-      checking=false;paint();
+      checking=false;
+      if (registration?.waiting && !waiting() && !registration.installing && !issue) refresh();
+      paint();
     }
   }
   function openUpdatedApp() {
@@ -295,8 +325,19 @@ Yacktail</header>
     if (!e.source?.scriptURL || !e.source.scriptURL.startsWith(scope+'sw.js')) return;
     const data=e.data;
     if (!valid(data) || (latest && data.release!==latest.release)) return;
-    if (data.type==='YACKTAIL_PROGRESS') {progress=data;issue='';}
-    if (data.type==='YACKTAIL_FAILED') issue='새 파일을 확인할 수 없습니다. 기존 버전을 유지합니다. 잠시 후 다시 확인하세요.';
+    if (data.type==='YACKTAIL_PROGRESS') {
+      progress=data;issue='';
+      if (data.completed===data.total) {
+        // The completion message can precede updatefound/statechange.
+        // Attach to the registering worker and re-read the slot once more.
+        watch(registration?.installing);
+        setTimeout(refresh,250);
+      }
+    }
+    if (data.type==='YACKTAIL_FAILED') {
+      lastFailure={release:data.release,at:Date.now()};
+      issue=failedNotice;
+    }
     paint();
   });
   navigator.serviceWorker.addEventListener('controllerchange',()=>{
