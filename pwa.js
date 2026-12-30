@@ -1,69 +1,252 @@
 (() => {
   'use strict';
-  const open=document.getElementById('install-open');
-  const modal=document.getElementById('modal');
-  const body=document.getElementById('modal-body');
-  let event,registration;
+  const el=id=>document.getElementById(id);
+  const recovery=!!el('update-center');
+  const open=el('install-open');
   const supported=window.isSecureContext && 'serviceWorker' in navigator;
   const installed=()=>matchMedia('(display-mode: standalone)').matches || navigator.standalone;
+  const scope=new URL('./',location.href).href;
+  const version=el('home')?.querySelector('small').textContent.slice(1);
+  let promptEvent,registration,latest,active,ready,progress,issue='';
+  let checking=false,applying=false,confirmed=false,manual=false,reloadNeeded=false;
   const running=()=>registration?.active?.state==='activated';
-  const waiting=()=>registration?.waiting && running();
-  let failed=false;
+  const waiting=()=>!!(registration?.waiting && running() && ready);
+  const valid=info=>/^\d+\.\d+\.\d+$/.test(info?.version) && /^[0-9a-f]{16}$/.test(info?.release);
+  const seen=new WeakSet();
+  function compare(a,b) {
+    const v=b.split('.').map(Number);
+    for (const [i,value] of a.split('.').map(Number).entries()) if (value!==v[i]) return value-v[i];
+    return 0;
+  }
+  function describe(worker) {
+    if (!worker) return Promise.resolve(null);
+    // Older installations cannot respond. They must still be upgradable.
+    return new Promise(resolve=>{
+      const channel=new MessageChannel();
+      function finish(info) {
+        clearTimeout(timer);
+        channel.port1.close();
+        resolve(valid(info)?info:null);
+      }
+      const timer=setTimeout(()=>finish(null),1200);
+      channel.port1.onmessage=e=>finish(e.data);
+      try {worker.postMessage({type:'YACKTAIL_INFO'},[channel.port2]);}
+      catch {finish(null);}
+    });
+  }
   function paint() {
-    const title=waiting()?'업데이트':installed()?'앱 정보':'앱 설치';
-    open.querySelector('span').textContent=title;
-    open.title=title;
-    open.setAttribute('aria-label',title);
-    const state=document.getElementById('install-state');
-    if (!state) return;
-    state.textContent= !supported?'오프라인 설치에는 HTTPS 또는 localhost와 서비스 워커를 지원하는 브라우저가 필요합니다.':
-      waiting()?'새 버전 준비 완료 · 필요한 기록을 먼저 인쇄하고 이 앱의 모든 창을 닫은 다음 다시 열어 주세요.':
-      failed?'오프라인 파일을 준비하거나 업데이트를 확인할 수 없습니다. 연결과 저장 공간을 확인하세요.':
-      running()?'오프라인 실행 준비 완료':'오프라인 파일을 준비하고 있습니다.';
-    document.getElementById('install-confirm').hidden=!event || installed();
-    document.getElementById('install-check').hidden=!supported;
-  }
-  open.hidden=false;
-  open.onclick=()=>{
-    document.getElementById('modal-heading').textContent='Yacktail · 앱 설치';
-    body.innerHTML='<div class="prose"><p class="hypothesis" id="install-state" role="status"></p><p>'+document.getElementById('usage').innerHTML+'</p><h3>홈 화면에 추가</h3><p>Chrome 또는 Edge에서는 브라우저 메뉴의 앱 설치를 선택하세요. iPhone과 iPad에서는 Safari의 공유 메뉴에서 홈 화면에 추가를 선택하세요.</p><p>처음에는 온라인으로 열어 준비 완료를 확인하세요. 설치 후에는 인터넷 없이도 약물 검색과 내장 해설을 이용할 수 있습니다. PubMed와 외부 문서에는 인터넷이 필요합니다.</p><p>입력한 약물과 관찰 기록은 창을 닫거나 새로고침하면 사라집니다.</p><div class="form-controls"><button class="sample" id="install-check">업데이트 확인</button><button id="install-confirm" class="primary" hidden>설치하기</button></div></div>';
-    document.getElementById('install-confirm').onclick=async()=>{
-      if (!event) return;
-      const request=event;
-      event=null;
-      try { await request.prompt(); } finally {paint();}
-    };
-    document.getElementById('install-check').onclick=async()=>{
-      const button=document.getElementById('install-check');
-      button.disabled=true;
-      try {
-        if (!registration) await start();
-        else await registration.update();
-        failed=false;
-        button.textContent='확인 완료';
-      } catch {failed=true;button.textContent='다시 확인';}
-      finally {button.disabled=false;paint();}
-    };
-    paint();
-    modal.showModal();
-  };
-  window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();event=e;paint();});
-  window.addEventListener('appinstalled',()=>{event=null;paint();});
-  async function start() {
-    registration=await navigator.serviceWorker.register('./sw.js',{updateViaCache:'none'});
-    function watch() {
-      const worker=registration.installing;
-      if (!worker) return;
-      worker.addEventListener('statechange',()=>{
-        failed=worker.state==='redundant';
-        setTimeout(paint,0);
-      });
+    const apply=waiting() || reloadNeeded;
+    const fetching=(registration?.installing || (registration?.waiting && !ready)) && !apply;
+    const busy=applying || checking || !!fetching;
+    const next=ready?.version || latest?.version;
+    if (!recovery) {
+      const title=apply?'업데이트':installed()?'앱 정보':'앱 설치';
+      open.querySelector('span').textContent=title;
+      open.title=title;
+      open.setAttribute('aria-label',title);
     }
-    watch();
-    registration.addEventListener('updatefound',watch);
-    navigator.serviceWorker.ready.then(paint);
+    const state=el('install-state');
+    if (!state) return;
+    const installedVersion=active?.version || version;
+    el('install-version').textContent=[
+      version?'이 창 v'+version:installedVersion?'설치된 버전 v'+installedVersion:'',
+      next?'서버 v'+next:''
+    ].filter(Boolean).join('  ·  ');
+    const amount=progress?' · '+progress.completed+'/'+progress.total:'';
+    const asset=progress?.name==='context.bin'?' · 문맥 모델':progress?.name==='yacktail.html'?' · 독립 실행 파일':'';
+    const newer=version && next && compare(next,version)>0;
+    state.textContent=!supported?'업데이트 확인에는 HTTPS 또는 localhost와 서비스 워커를 지원하는 브라우저가 필요합니다.':
+      applying?'새 버전을 적용하고 있습니다.':
+      issue?issue:
+      waiting()?'새 버전 준비 완료 · v'+ready.version:
+      reloadNeeded?'새 버전이 설치되었습니다. 이 창을 다시 열면 적용됩니다.':
+      fetching || (checking && next && active?.release!==latest?.release)?
+        (newer?'새 버전 v'+next+' 준비 중':'오프라인 파일을 준비하고 있습니다.')+amount+asset:
+      checking?'서버에서 최신 버전을 확인하고 있습니다.':
+      running()?(manual || recovery?'최신 버전'+(installedVersion?' v'+installedVersion:'')+' · ':'')+'오프라인 실행 준비 완료':
+      '오프라인 파일을 준비하고 있습니다.';
+    const bar=el('install-progress');
+    bar.hidden=!busy || !!issue;
+    if (progress && !applying) {bar.max=progress.total;bar.value=progress.completed;}
+    else bar.removeAttribute('value');
+    const check=el('install-check');
+    check.hidden=!supported || (apply && !issue);
+    check.disabled=busy;
+    check.textContent=busy?(fetching?'준비 중…':'확인 중…'):issue?'다시 확인':'업데이트 확인';
+    const button=el('install-apply');
+    button.hidden=!apply;
+    button.disabled=busy;
+    button.textContent=confirmed?'기록 지우고 적용':reloadNeeded?'새 버전으로 다시 열기':'새 버전 적용';
+    if (recovery) el('update-launch').hidden=apply || (busy && !issue);
+    else {
+      el('install-warning').hidden=!confirmed;
+      el('install-confirm').hidden=!promptEvent || installed() || apply;
+    }
+  }
+  function currentController() {
+    const worker=navigator.serviceWorker.controller;
+    return worker && new URL(worker.scriptURL).pathname===new URL('sw.js',scope).pathname;
+  }
+  async function refresh() {
+    if (!registration) return;
+    const {active:current,waiting:next}=registration;
+    const [currentInfo,nextInfo]=await Promise.all([describe(current),describe(next)]);
+    if (registration.active!==current || registration.waiting!==next) return;
+    active=currentInfo;
+    ready=nextInfo;
+    if (!recovery && active && currentController() && version!==active.version) reloadNeeded=true;
     paint();
   }
-  paint();
-  if (supported) start().catch(()=>{failed=true;paint();});
+  function watch(worker) {
+    if (!worker || seen.has(worker)) return;
+    seen.add(worker);
+    worker.addEventListener('statechange',()=>{
+      if (worker.state==='redundant' && !registration.waiting && worker!==registration.active) {
+        if (!issue) issue='업데이트 파일을 확인하지 못했습니다. 기존 버전을 유지합니다. 잠시 후 다시 확인하세요.';
+      }
+      // The registration's waiting and active slots change asynchronously.
+      if (['installed','activated','redundant'].includes(worker.state)) setTimeout(refresh,0);
+      paint();
+    });
+  }
+  function bind(reg) {
+    if (registration!==reg) {
+      registration=reg;
+      reg.addEventListener('updatefound',()=>{watch(reg.installing);paint();});
+    }
+    watch(reg.installing);
+    watch(reg.waiting);
+  }
+  async function fetchRelease() {
+    // Neither the old precache nor a CDN entry for a prior sw.js may decide
+    // whether the current installation is up to date.
+    const url=new URL('pwa-release.json',scope);
+    url.searchParams.set('check',Date.now().toString(36));
+    const controller=new AbortController();
+    const timeout=setTimeout(()=>controller.abort(),15000);
+    try {
+      const response=await fetch(url,{cache:'no-store',redirect:'error',credentials:'omit',signal:controller.signal});
+      if (!response.ok) throw Error('No release');
+      const info=await response.json();
+      if (!valid(info)) throw Error('Invalid release');
+      return info;
+    } finally {clearTimeout(timeout);}
+  }
+  async function check(byUser=false) {
+    if (!supported || checking || applying) return;
+    if (byUser) manual=true;
+    checking=true;confirmed=false;progress=null;issue='';latest=null;
+    paint();
+    try {
+      const reg=await navigator.serviceWorker.getRegistration(scope);
+      if (reg?.scope===scope) bind(reg);
+      const [info]=await Promise.all([fetchRelease(),refresh()]);
+      latest=info;
+      if (active?.release===latest.release || ready?.release===latest.release) return;
+      if ([version,active?.version,ready?.version].some(v=>v && compare(latest.version,v)<0)) {
+        issue='서버가 이전 버전을 응답했습니다. 현재 버전을 유지합니다. 잠시 후 다시 확인하세요.';
+        return;
+      }
+      paint();
+      const script=new URL('sw.js',scope);
+      script.searchParams.set('release',latest.release);
+      bind(await navigator.serviceWorker.register(script,{scope,updateViaCache:'none'}));
+      if (!registration.installing) await refresh();
+      if (!registration.installing && !registration.waiting && !registration.active)
+        throw Error('Registration failed');
+    } catch {
+      if (byUser || recovery || !running()) issue=latest?
+        '새 버전을 준비하지 못했습니다. 인터넷 연결과 저장 공간을 확인하고 다시 시도하세요.':
+        '서버에서 버전을 확인할 수 없습니다. 인터넷 연결을 확인하고 다시 시도하세요.';
+    } finally {
+      checking=false;paint();
+    }
+  }
+  function openUpdatedApp() {
+    if (recovery) location.replace(scope);
+    else location.reload();
+  }
+  async function apply() {
+    if (applying || (!waiting() && !reloadNeeded)) return;
+    const hasInput=!recovery && (el('selected').childElementCount || el('query').value || el('sentence-input').value);
+    if (hasInput && !confirmed) {
+      confirmed=true;paint();
+      el('install-warning').focus();
+      return;
+    }
+    if (reloadNeeded && !waiting()) {openUpdatedApp();return;}
+    applying=true;issue='';paint();
+    const worker=registration.waiting;
+    try {
+      await new Promise((resolve,reject)=>{
+        const timeout=setTimeout(()=>finish(false),30000);
+        function changed() {
+          if (worker.state==='activated' && navigator.serviceWorker.controller===worker) finish(true);
+          else if (worker.state==='redundant') finish(false);
+        }
+        function finish(ok) {
+          clearTimeout(timeout);
+          navigator.serviceWorker.removeEventListener('controllerchange',changed);
+          worker.removeEventListener('statechange',changed);
+          if (ok) resolve();else reject(Error('Activation failed'));
+        }
+        navigator.serviceWorker.addEventListener('controllerchange',changed);
+        worker.addEventListener('statechange',changed);
+        try {worker.postMessage({type:'YACKTAIL_APPLY',release:ready.release});}
+        catch {finish(false);}
+      });
+      openUpdatedApp();
+    } catch {
+      applying=false;
+      issue='적용을 마치지 못했습니다. 기록을 보관한 뒤 앱 창을 모두 닫고 다시 열어 주세요.';
+      await refresh();
+      paint();
+    }
+  }
+  function controls() {
+    el('install-check').onclick=()=>check(true);
+    el('install-apply').onclick=apply;
+    paint();
+  }
+  if (recovery) controls();
+  else {
+    open.hidden=false;
+    open.onclick=()=>{
+      confirmed=false;
+      el('modal-heading').textContent='Yacktail · '+(waiting() || reloadNeeded?'업데이트':installed()?'앱 정보':'앱 설치');
+      el('modal-body').innerHTML='<div class="prose"><div class="install-info"><p id="install-version"></p>'+
+        '<p id="install-state" role="status"></p><progress id="install-progress" aria-label="업데이트 준비" hidden></progress></div>'+
+        '<p id="install-warning" class="hypothesis" role="alert" tabindex="-1" hidden>새 버전을 적용하면 이 창의 입력과 기록이 사라집니다. 필요한 기록은 창을 닫기 전에 인쇄하거나 PDF로 보관하세요. 다른 창의 내용은 그대로 유지됩니다.</p>'+
+        '<div class="form-controls"><button class="primary" id="install-apply" hidden>새 버전 적용</button><button class="sample" id="install-check">업데이트 확인</button><button id="install-confirm" class="primary" hidden>설치하기</button></div>'+
+        '<p>'+el('usage').innerHTML+'</p><h3>홈 화면에 추가</h3><p>Chrome 또는 Edge에서는 브라우저 메뉴의 앱 설치를 선택하세요. iPhone과 iPad에서는 Safari의 공유 메뉴에서 홈 화면에 추가를 선택하세요.</p>'+
+        '<p>처음에는 온라인으로 열어 준비 완료를 확인하세요. 오프라인에서는 약물 검색과 문장 분석을 이용할 수 있습니다. PubMed 실시간 조회와 외부 문서에는 인터넷이 필요합니다.</p>'+
+        '<p>입력한 약물과 관찰 기록은 창을 닫거나 새로고침하면 사라집니다.</p><p><a href="./update.html" target="_blank" rel="noopener noreferrer">업데이트 페이지 열기</a></p></div>';
+      el('install-confirm').onclick=async()=>{
+        if (!promptEvent) return;
+        const request=promptEvent;
+        promptEvent=null;
+        try { await request.prompt(); } finally {paint();}
+      };
+      controls();
+      el('modal').showModal();
+    };
+    window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();promptEvent=e;paint();});
+    window.addEventListener('appinstalled',()=>{promptEvent=null;paint();});
+    paint();
+  }
+  if (!supported) return;
+  navigator.serviceWorker.addEventListener('message',e=>{
+    if (!e.source?.scriptURL || !e.source.scriptURL.startsWith(scope+'sw.js')) return;
+    const data=e.data;
+    if (!valid(data) || (latest && data.release!==latest.release)) return;
+    if (data.type==='YACKTAIL_PROGRESS') {progress=data;issue='';}
+    if (data.type==='YACKTAIL_FAILED') issue='새 파일을 확인할 수 없습니다. 기존 버전을 유지합니다. 잠시 후 다시 확인하세요.';
+    paint();
+  });
+  navigator.serviceWorker.addEventListener('controllerchange',()=>{
+    if (!applying) refresh();
+  });
+  window.addEventListener('pageshow',e=>{if(e.persisted)check();});
+  window.addEventListener('online',()=>check());
+  check();
 })();
