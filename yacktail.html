@@ -865,6 +865,20 @@ textarea{resize:vertical}
 .app-idea{margin:0 0 15px;border-left:3px solid var(--marker);padding-left:13px;font-size:14px}
 .app-idea>b{display:block;margin-bottom:3px}
 .app-idea p{color:var(--pencil)}
+.mechanism-idea{margin-top:9px}
+.mechanism-idea>b{display:block;margin-bottom:3px;color:var(--blue)}
+.expectation{margin:12px 0 15px;line-height:1.65;overflow-wrap:anywhere}
+.app-idea .expectation{margin-bottom:0}
+.expectation h3{color:var(--ink);font-size:16px;letter-spacing:-.025em;margin:0 0 4px}
+.expectation-question{margin:11px 0 5px;background:var(--hover);border-radius:10px;padding:11px 14px}
+.expectation-question b{display:block;color:var(--blue);font-size:13px}
+.expectation-question p{margin:4px 0 0;color:var(--ink);font-size:15px}
+.expectation-question button{font-size:14px;font-weight:680;margin-top:8px;padding:6px 12px;min-height:38px;background:var(--ink);color:var(--on);border-radius:8px}
+.expectation-question button:hover{background:var(--blue)}
+.expectation-evidence summary{color:var(--blue);font-size:14px;padding:7px 0}
+.expectation-evidence p,.expectation-evidence .links{font-size:13px}
+.study .subtext a{color:var(--blue);text-decoration:underline;text-underline-offset:3px}
+.study .subtext a .i{margin-left:4px;vertical-align:-.12em;width:1em;height:1em}
 strong.urgent-term,.prose strong.urgent-term,.urgent-input,.urgent-tag b,.urgent-tag:not([aria-pressed=true]){color:var(--danger)}
 </style>
 </head>
@@ -955,7 +969,7 @@ strong.urgent-term,.prose strong.urgent-term,.urgent-input,.urgent-tag b,.urgent
   <path d="M35 1.8q.5 6 5.2 6.7Q35.6 9 35 15q-.8-5.9-5.4-6.5Q34 7.7 35 1.8Z" fill="currentColor" stroke-width="1.6"/>
   <path d="M30 29.8v8m-4-4h8" stroke-width="2.6"/>
 </svg>
-<span>Yacktail</span><small>v0.1.6</small></a>
+<span>Yacktail</span><small>v0.1.7</small></a>
   <div class="tools">
     <button type="button" class="install" id="install-open" aria-label="앱 설치" title="앱 설치" hidden><svg class="i" aria-hidden="true"><use href="#download"/></svg><span>앱 설치</span></button>
     <button type="button" class="help" id="help-open" aria-label="도움말" title="도움말"><svg class="i" aria-hidden="true"><use href="#help"/></svg></button>
@@ -1090,6 +1104,7 @@ strong.urgent-term,.prose strong.urgent-term,.urgent-input,.urgent-tag b,.urgent
   </div>
   <div class="examples phrase-examples" id="phrase-examples"><span>예시</span>
     <button type="button" data-phrase="2시간 전 렉사프로 한 알을 먹었는데 자꾸 눈이 감겨요.">복용 후 변화</button>
+    <button type="button" data-phrase="타이레놀을 먹고 10분 만에 편두통이 한결 나아졌어요.">호전과 기대감</button>
     <button type="button" data-phrase="이지엔 6 프로 먹고 에이스 먹고 타이레놀 먹었다.">제품명 구분</button>
     <button type="button" data-phrase="예전에는 불안이 있었지만 지금은 없고 밤마다 뒤척여요.">과거와 현재</button>
     <button type="button" data-phrase="전에는 재미있던 일도 귀찮고 전혀 신나지 않아요.">기분 변화</button>
@@ -4829,8 +4844,11 @@ const topicClues={
   epilepsy:/경련|의식.*(?:떨|발작)|발작|뇌전증/,nms:/(?:고열|열이).*(?:경직|굳|뻣뻣|딱딱)|(?:경직|굳|뻣뻣).*(?:고열|열이)/
 };
 const indirectConcern=/(?:죽는|죽으|죽을|죽었으|죽음|세상에서없|사라지고싶|생을(?:끝|마)|삶을끝|목숨|영영|다시는깨|영원히눈|살고싶|없었으면좋겠|스스로.{0,8}(?:다치|해치|상처|해를)|(?:나를|내몸|제몸|자신|나한테).{0,8}(?:해치|상처|다치|해칠))/u;
+// A short statement of uncertainty can answer any question. It is not a
+// standalone reason to attach a memory-disorder topic or suggest a referral.
+const uncertainReply=/^(?:아직|별로|그건|정확히|정확하게|저도|전혀|그때는|그때일은|지금은|잘){0,4}(?:기억[이은]?(?:잘|전혀|정확히)?(?:안나|안납|나지않|나진않)|모르겠|몰라|확실하지않)(?:네|아|다|는데|습니다|아요|어요|니다|는데요|요)?$/;
 function impliedTopic(phrase,net) {
-  if (!net) return null;
+  if (!net || uncertainReply.test(normalizedContext(phrase))) return null;
   const text=phrase.replace(/\s+/gu,'');
   if (/(?:머리|머릿속|관자놀이)(?:가|는|도)?(?:조금|아주|많이|너무|계속|자꾸|지끈지끈|찌끈)*(?:아팠|아파|아프|지끈거)/u.test(text)) return topicById.get('headache');
   if (/(?:가슴|심장|맥박)(?:이|가|은|도)?(?:계속|자꾸|너무|심하게|막|빨리|마구)*(?:두근거|두근대|쿵쾅|빠르게뛰|빨리뛰)/u.test(text)) return topicById.get('palpitations');
@@ -4908,7 +4926,7 @@ function searchPrompt(input,net,draft) {
         m=>['negative','other','past','reported','question','planned'].includes(m.status))) return null;
   const compact=normalizedContext(input);
   // Never silently discard the middle of a long account for a suggestion.
-  if (compact.length<9 || compact.length>111 || !/[가-힣]{3}/u.test(compact) ||
+  if (uncertainReply.test(compact) || compact.length<9 || compact.length>111 || !/[가-힣]{3}/u.test(compact) ||
       /[“”‘’「」『』"']/u.test(input) || koreanSyntax.describe(input).reported ||
       anotherPerson(input) || /(?:없었|않았|아니라|아닌데|안그랬|사라졌|괜찮아졌|증상없|아픈곳없|예시|예문|소설|가정하면|기사에서|드라마)/u.test(compact)) return null;
   const result=net.reader.classify(input);
@@ -5117,6 +5135,22 @@ function interpret(value) {
   return {items,tag:intent.tag||tag,matchedTopics:intent.matchedTopics,overflow,messages,events,unknown:omitted,multipleTags:false,duplicates:[]};
 }
 
+function observationDiscussion() {
+  // A record refers to a particular ingredient. A list of several records
+  // does not tell us which exposure an improvement belongs to.
+  if (visitContext?.raw || visitContext?.intent?.emergency || records.length!==1 || selected.length!==1 ||
+      isSafetyTopic(tag) || clinicalAlerts[tag?.id] || matchedTopics.some(isSafetyTopic)) return '';
+  const [{id,outcome}]=records;
+  if (!outcome || selected[0].id!==id || id==='alcohol' || !expectationReview.hasCue(outcome)) return '';
+  const d=splitSentence(outcome,null);
+  if (d.meds.some(m=>m.drug!==selected[0])) return '';
+  d.recordedDrug=selected[0];
+  const review=expectationReview.assess(d);
+  if (!review || review.info) return '';
+  return '<div class="hypothesis"><b>기록을 바탕으로 한 가설</b>'+
+    expectationMarkup(review,questionCandidates(d)[0]?.text)+'</div>';
+}
+
 function recordRow(r) {
   const fields=[['time','복용 시점','예: 2시간 전'],['strength','표시 함량','예: 10 mg'],['units','기록한 수량','예: 1정']];
   return '<fieldset data-original="'+esc(r.id)+'" data-product="'+esc(r.product||'')+'" data-brand="'+esc(r.brand||'')+'"><legend>복용 기록</legend><div class="fields"><label>성분<select name="id">'+selected.map(d=>'<option value="'+d.id+'"'+(d.id===r.id?' selected':'')+'>'+d.name+'</option>').join('')+'</select></label>'+
@@ -5162,6 +5196,38 @@ function editRecords() {
 
 const evidence={
   "papers": {
+    "expectation": {
+      "pmid": "26272535",
+      "author": "Colagiuri B",
+      "title": "The placebo effect: From concepts to genes.",
+      "journal": "Neuroscience",
+      "date": "2015",
+      "doi": "10.1016/j.neuroscience.2015.08.017"
+    },
+    "placeboReview": {
+      "pmid": "20091554",
+      "author": "Hróbjartsson A",
+      "title": "Placebo interventions for all clinical conditions.",
+      "journal": "Cochrane Database Syst Rev",
+      "date": "2010",
+      "doi": "10.1002/14651858.CD003974.pub3"
+    },
+    "migraineContext": {
+      "pmid": "24401940",
+      "author": "Kam-Hansen S",
+      "title": "Altered placebo and drug labeling changes the outcome of episodic migraine attacks.",
+      "journal": "Sci Transl Med",
+      "date": "2014",
+      "doi": "10.1126/scitranslmed.3006175"
+    },
+    "painContext": {
+      "pmid": "21325618",
+      "author": "Bingel U",
+      "title": "The effect of treatment expectation on drug efficacy: imaging the analgesic benefit of the opioid remifentanil.",
+      "journal": "Sci Transl Med",
+      "date": "2011",
+      "doi": "10.1126/scitranslmed.3001244"
+    },
     "acute": {
       "pmid": "23633349",
       "author": "Derry S",
@@ -6272,7 +6338,7 @@ function studyDesign() {
     '<dt>비교 요인<br><small>가상의 조작 변인</small></dt><dd>'+selected.map(d=>d.name).join(', ')+'에 대한 노출 여부와 순서, 기록된 시간·수량</dd>'+
     '<dt>통제 조건</dt><dd>'+(tag ? '선택한 주제(‘'+tag.name+'’)만 고정합니다. 진단이나 실제 중증도가 같다고 가정하지 않습니다.' : '증상 태그가 없어 질환을 고정할 수 없습니다. 약물의 일반적인 작용을 기준으로 해석합니다.')+'</dd>'+
     '<dt>결과 변수</dt><dd>'+(measure[tag?.id]||'목표 증상의 강도·빈도, 일상 기능과 새로 생긴 이상 반응')+'</dd>'+
-    '<dt>교란 요인</dt><dd>수면, 식사, 음주, 다른 약, 제형, 간·신장 기능과 증상의 자연적인 변화</dd></dl>'+
+    '<dt>교란 요인</dt><dd>치료에 대한 기대, 이전 치료 경험, 수면, 식사, 음주, 다른 약, 제형, 간·신장 기능과 증상의 자연적인 변화</dd></dl>'+
     '<p>본 분석은 문헌에서 알려진 일반적인 작용과 사용자가 입력한 정보를 나란히 살펴봅니다. 대조군이나 무작위 배정이 없고 실제 변인을 통제하지 않아 인과관계를 증명할 수 없습니다. 직접 약물을 변경해 실험하지 마세요.</p></details>';
 }
 function generalQuestion(report) {
@@ -6537,6 +6603,190 @@ function recordHistory(input) {
   $('history-summary').innerHTML=historySummary();
 }
 
+// Optional, qualitative discussion of a reported improvement. A question can
+// suppress an already asked prompt, but is never evidence of use or a benefit.
+// Nothing here writes to a tag, medicine, event, diagnostic or risk score.
+const expectationReview=(()=>{
+  const term=/플라[시세]보|플래[시세]보|위약효과|placebo/;
+  const example=/예시|예문|소설|기사에서|가정[하해으]|만일|나라면|[였었았]다면|다면어떻|다고들었|[었았했졌]대요|(?:친구|동생|부모님|아이|엄마|아빠)(?:얘기|이야기|경험)/;
+  const genericDrug=/(?<![계예만절언제공해시비])약(?:을|은|이|도|만|먹|한알|[0-9]|복용|효)|약물|복용|투약|진통제|수면제|안정제|항우울제|항불안제|감기약|처방약|알약/;
+  const taken=/먹(?:고(?!싶|자하)|었(?!는지|다면|나봐|나요|을까)|은(?:지|후|이후|뒤|다음|직후|약)|자마자|으니|어보니|기시작)|복용(?:하고|한|했|하니|하자마자|후|직후|중|시작)|투약(?:한|했|후)|삼키(?:고|자마자)|삼켰/;
+  const noUse=/안먹|못먹|먹지(?:는)?않|먹은(?:적|게|건|것|약)[이은]?(?:없|아니)|미복용|복용(?:을?안|하지않|한적없)|먹었는지|복용했는지|먹을뻔|먹었나봐|거른|걸렀|빼먹|중단|끊[고었은어을]|남의약|(?:친구|아빠|엄마|동생|다른사람)(?:의)?약(?:을|먹)|약없이|약(?:은|을)?아직|처방만|(?:과자|밥|음식|사탕|간식)(?:을|를|만)?먹/;
+  const preDose=/(?:먹기|복용하기|복용|삼키기|투약)직?전(?!체|문)/;
+  const decline=/오히려.{0,6}(?:아프|나빠|더)|악화|더(?:욱)?(?:심해|아파|아프|아팠|힘들|불편|불안|우울)|심해졌|심해져|나빠졌|불편해졌|불안해졌|우울해졌|다시(?:아파|아프|심해|시작)|새로.{0,7}(?:생겼|나타)|부작용|이상반응/;
+  // Even if one symptom got better, give priority to a second complaint.
+  const adverse=[
+    /고열|쓰러|의식|경련|마비|과량|과다복용|죽고싶|자해|자살|실신|호흡곤란|숨이?차|흉통|가슴이?아|두근|심장.{0,5}뛰|맥박.{0,5}빨/,
+    /(?:피부|얼굴|입술|목|혀).{0,7}부[어었]|두드러기|부었|발진|구역질|구토|토했|속이?쓰|속이?아[프팠파]|설사|메스꺼워|울렁거려/,
+    /갑자기.{0,8}아파|잠이줄|잠을?안자|잠을?못자|잠이?안[오와]|한숨도|기분이?들[떠뜨]|졸려|졸립|졸리|어지러워|어지럽|떨려|떨리/,
+    /혈변|검은변|피를?토|피가나|출혈|식은땀|시야.{0,6}흐려|앞이?안보|숨쉬기.{0,4}(?:힘|어려)|가슴(?:이|에)?통증/
+  ];
+  const lack=[
+    /(?:나아지|낫|좋아지|가라앉|편해지|줄|줄어들|사라지|없어지)(?:지|진|지는)않|안(?:나아|나았|좋아|줄어|나은|가라앉|괜찮)/,
+    /(?:[졌았었]던?|나아진|좋아진|나은|줄어든|편해진|효과가?있는)(?:다는|다고하는)?(?:건|게|거|것)[이은]?(?:아니|없)|[졌았었]다(?:고)?(?:생각|착각)했는데/,
+    /(?:약효|효과)(?:가|는)?(?:없(?!을줄|을거)|안|떨어|줄|사라|약해)|차이(?:가|는)?없|그대로(?:예요|에요|입니다|아파)|달라진게없/,
+    /(?:진|나은|나았던|가라앉은|줄어든|사라진|줄었던|완화된|호전된)(?:(?:거|것|느낌)(?:은|이)?(?:같|들)|듯하)(?:지는?|진)?않|[졌았었]다고(?:보긴|보기|하긴|말하긴|말하기)(?:는)?어려/,
+    /(?:진|나은|줄어든|가라앉은|풀린)줄알았(?:는데|지만)|(?:나아진|좋아진|괜찮아진|나은|사라진|줄어든)(?:건|게|것[이은]?)아[닌닙]/
+  ];
+  const notSymptom=/혈압|혈당|체온|열이내|검사(?:수치|가|결과)|[0-9]도(?:로|까지)|염증수치|체중|몸무게|살이?(?:빠|쪘)|성적|날씨|가격|주가|경기결과/;
+  const elapsed=/(?:0|십|이십|삼십|한|두|세|네|다섯|반|몇)(?:초|분|시간|일|주|개월)(?:이|쯤|정도|가량|여|반|이나)?(?:뒤|이?후|지나(?:니|서|고)?|만|정도걸|걸|있다)(?:에)?|(?:하루|이틀|사흘|며칠)(?:뒤|후|지나|만)에?|(?:먹은지|복용한지)0(?:분|시간|일)(?:쯤|정도)?(?:됐|되었|지났)/;
+  const interval=/먹자마자|하자마자|삼키자마자|직후|즉시|곧바로|바로|금세|금새|금방|순식간|곧장|먹고곧|그날부터|이튿날|다음날/;
+  const improved=[
+    /(?:나아|괜찮아|좋아|편안해|(?<!불)편해|가벼워|개운해|맑아)(?:졌|짐|져요|져서|진것|진거|진듯|진느낌|지는것|지는느낌)|나았|한결나[은아]/,
+    /(?:호전|완화|진정이?|안심이?)(?:됐|되었|된|돼|됨)|덜(?:아프|아파|아팠|불안|우울|떨려|울렁|어지러|해졌)/,
+    /(?:불안|긴장|마음)(?:감|이|가|은|도)*(?:많이|좀|한결|조금|금방|바로|확)*(?:풀렸|풀린|놓였|안정됐)/,
+    /(?:집중|잠)(?:[이을은도])?(?:더|훨씬|이제)?잘(?:돼|됐|되더|됩니다|와요|왔|잤|자게|자요)/,
+    /(?:약효|효과)(?:가|는)?(?:바로|곧바로|즉시|금세|금방|빨리|확실히|확)?(?:있었|있어요|느껴졌|느껴져요|느껴지는데|나타났|나는데|났|왔|좋았)|효과를(?:봤|느꼈)|약이(?:잘)?들었|도움이됐/,
+    /(?:두통|통증|아픔|불편함?|증상|증세|불안감?|공포|긴장감?|걱정|우울감?|초조함?|떨림|어지럼|어지러움|메스꺼움|울렁거림|답답함|불면증?|산만함|통증강도|아프던게)(?:[은는이가도]|정도가)?(?:0점?에서0점?으로|조금씩|전보다|확실히|어느정도|한결|제법|훨씬|많이|조금|벌써|바로|금세|금방|완전히|서서히|갑자기|잠깐|싹|좀|확|다|꽤|절?반으로)*(?:줄었|줄어들었|줄어든|덜해|덜했|가셨|가라앉[았은]|사라[졌진짐]|없어졌|없어짐|잦아들었|풀렸|멎었|낮아졌)/
+  ];
+  function relief(s,text='') {
+    if (lack.some(re=>re.test(s)) || notSymptom.test(s) || decline.test(s) ||
+        /[졌았었](?:다면|으면|나요|을까|다고가정|다는|다고했|다고하|나싶|어야)|지나야|어떻게해야|먹고나면/.test(s) ||
+        /(?:져요|졌어요|졌어|았어요|됐어요|있어요|해요|왔어요|봤어요)\s*[?？]/u.test(text)) return false;
+    // Accept "두통이 5분 만에 사라졌다" without joining arbitrary clauses.
+    const account=s.replace(elapsed,'');
+    return improved.some(re=>re.test(account));
+  }
+  function belief(s) {
+    if (/기대.{0,7}(?:모르|기억|몰라)|기억.{0,6}기대/.test(s)) return 'unsure';
+    if (/기대(?:감|를|도|는|가|하)?(?:전혀|별로|거의|크게|많이|하지)?(?:없|안|못|않|지않|하진않|하지않|하지는않|진않)|기대(?:가)?(?:작|낮|크지않)|(?:안|못)될줄|(?:효과|소용)(?:가|이)?없을(?:줄|거|것)|아무생각[이도]?없|(?:거라|것이라)고?(?:는)?(?:전혀|별로)?생각(?:안|하지않)/.test(s)) return 'low';
+    if (/기대(?:감|가|를|했|하고|됐|돼|되었|하지|한|하던)|예상[했한하]|(?:들|들을|나을|좋아질|괜찮아질|나아질|줄어들|줄|효과가?있을|편해질|될|없어질|가라앉을|풀릴|않을)(?:거라|것이라고|거란|줄|것같|거같|것으?로)|(?:거라|것이라)고?(?:생각했|봤|믿었)|(?:나타날|아플|졸릴|가실|잘될)줄알았|믿었|확신했/.test(s)) return 'stated';
+    return '';
+  }
+  const background=/의사(?:가|선생|에게)|약사(?:가|님|에게)|설명|후기|추천|광고|들었|듣고|들으니|말씀|알려줬|예전에도|전에도|이전에도|효과를본적|경험이있|예전에먹|지난번에|평소에?잘듣|잘듣는약/;
+  // A first-person forecast ("...거라고 생각했어요") is not hearsay.
+  // Describing counselling cannot establish use or improvement on its own.
+  function speaker(text) {
+    let clean=text.replace(/(?:약사|의사)(?:님)?에게\s*[^.!?]{0,25}설명을?\s*듣고/gu,'설명을 듣고').replace(/(?:거|것이)라고\s*(?:(?:전혀|별로)\s*)?(?:생각|예상|믿)/gu,'것으로 생각');
+    if (belief(normalizedContext(text))) clean=clean.replace(/^\s*(?:아니요|아뇨)[.,!\s]*/u,'');
+    return koreanSyntax.turn(clean);
+  }
+  // Only interpret a short reply in the scope of a question about the
+  // person's own expectation. It never establishes a dose or improvement.
+  function shortBelief(it,reply) {
+    const question=normalizedContext(it?.question||'');
+    if (it?.key!=='복용 전 기대' && (!/기대|예상/.test(question) ||
+        /(?:기대|예상).{0,9}(?:없|안하|하지않|이유|배경|달랐|차이|비교)/.test(question))) return '';
+    if (/^(?:아뇨|아니요|별로|별로요|전혀|전혀요|없어요|없었어요|없었습니다|아무것도요|딱히없었어요)$/.test(reply)) return 'low';
+    if (/^(?:글쎄요?|기억안나요|기억이안나요|잘몰라요)$/.test(reply)) return 'unsure';
+    return '';
+  }
+
+  // Keep the two patient turns separate. A bare reply may complete a first
+  // turn that actually reports taking a medicine. It cannot supply a missing
+  // dose event, a different person's experience or an indication for a drug.
+  function assess(draft) {
+    if (!draft?.raw) return null;
+    const {meds=[],tags=[],intent={},interview:it,recordedDrug}=draft;
+    if (intent.medicalDanger || intent.emergency || draft.countWarning || draft.uncertain ||
+        draft.pending?.length || it?.held || it?.urgentQuestion || it?.askedDanger || it?.safetyQuestion ||
+        tags.some(t=>isSafetyTopic(t.tag) || clinicalAlerts[t.tag.id] || t.edited && !t.checked) ||
+        meds.some(m=>m.held || !m.checked || m.edited && m.status!=='affirmed' ||
+          ['negative','reported','other','planned','past'].includes(m.status) || ['alcohol','caffeine'].includes(m.drug.id))) return null;
+    const first=normalizedContext(draft.raw),reply=normalizedContext(it?.answer||'');
+    const both=first+'|'+reply;
+    const explicit=term.test(both);
+    if (!explicit && !relief(first,draft.raw) && !relief(reply,it?.answer) && !/안아[프파팠]/.test(both)) return null;
+    if (followupTopics.palpitations.cue.test(both) || example.test(both) || noUse.test(both) || decline.test(both) ||
+        lack.some(re=>re.test(both)) || adverse.some(re=>re.test(both))) return null;
+    const short=shortBelief(it,reply);
+    const counsel=/(?:의사|약사|선생님|의료진).{0,35}(?:설명|말씀|알려|들었|들으니|하셨어|라고했|라고해줬)/.test(reply) &&
+      !taken.test(reply) && !relief(reply);
+    for (const text of [draft.raw,counsel||short?'':it?.answer].filter(Boolean)) {
+      const g=speaker(text);
+      if (g.other || g.reported || g.conditional || g.correction || g.observer) return null;
+    }
+    const use=(s,answer)=>!!(genericDrug.test(s) || meds.some(m=>!!m.fromReply===answer && m.status!=='question')) && taken.test(s);
+    const openingUse=use(first,false),replyUse=use(reply,true);
+    const after=s=>s.slice(s.search(taken));
+    // A manually entered observation can belong to one unambiguous record.
+    // Do not synthesize a sentence or copy its contents into the editor.
+    const firstAfter=openingUse?after(first):recordedDrug?first:'';
+    const secondAfter=replyUse?after(reply):reply;
+    const spokeOfPain=/아파서|아팠|머리가아프|두통이?심|(?:통증|두통)이?있|안아프게됐|이제안아파/.test(both);
+    const better=(s,text)=>relief(s,text) || spokeOfPain && /안아[프파팠]/.test(s);
+    const beforeOnly=s=>preDose.test(s) && !better(s.split(preDose)[0]) && better(s.split(preDose).at(-1));
+    const openingRelief=(openingUse || !!recordedDrug) && better(firstAfter,draft.raw);
+    const linked=openingUse || replyUse && (term.test(first) || genericDrug.test(first) ||
+      tags.some(t=>!t.fromReply && activeContext(t)) || meds.some(m=>!m.fromReply));
+    if (beforeOnly(firstAfter) || beforeOnly(secondAfter) || meds.some(m=>m.warning) ||
+        new Set(meds.map(m=>m.drug)).size>1 || /같이먹|함께복용|술을?마시|음주/.test(both)) return null;
+    if (!openingRelief && !(linked && better(secondAfter,it?.answer)))
+      return explicit?{info:true,took:openingUse || replyUse,
+        general:/뜻|정의|의미|원리|뭐|뭔|무엇|이란|설명해|연구|논문|알려[줘주]/.test(both)}:null;
+    if (meds.some(m=>m.status==='question')) return null;
+    const answerBelief=short || belief(reply) || (uncertainReply.test(reply)?'unsure':'');
+    const actual=firstAfter+'|'+(answerBelief||counsel?'':secondAfter);
+    return {
+      belief:counsel?belief(first):answerBelief || belief(first),answerBelief:counsel?'':answerBelief,counsel,
+      fromReply:!openingRelief,
+      interval:elapsed.test(actual) || interval.test(actual),
+      prior:preDose.test(both) && /이미|나아지고있|심해지고있|줄고있|그대로였|비슷했|줄어들고|점점|갈수록|나빠지고|가라앉고|전부터/.test(both),
+      explained:/설명|듣고|약사|의사선생|말씀|알려줬/.test(both) || counsel,
+      background:background.test(both),
+      previous:/처음|예전에도|전에도|이전에도|이전엔|평소에도|저절로|자연히|보통은|매번|항상|때마다/.test(both),
+      compared:/예상과|예상한대|기대와|기대한대|생각보다|예상보다|기대보다|예상했던것보다|다를게없/.test(both),
+      pain:/두통|통증|머리[가도는]?아|아파서|덜아[파프팠]|진통/.test(both),
+      migraine:both.includes('편두통')
+    };
+  }
+  function ask(review,offer) {
+    if (review.info) {
+      if (!review.general) offer(review.took?'실제로 느낀 변화':'질문의 맥락',145);
+      return;
+    }
+    if (!review.belief) offer('복용 전 기대',147);
+    if (review.explained && !review.prior) offer('설명 전후',143);
+    else if (!review.prior) offer('복용 직전의 경과',124);
+    if (review.belief==='stated' && !review.background) offer('기대의 배경',139);
+    if (review.belief==='stated' && !review.compared) offer('예상과 실제',128);
+    if (!review.previous) offer('평소의 호전',117);
+  }
+  function replyNote(review) {
+    if (!review || review.info) return '';
+    if (review.answerBelief==='low')
+      return '특별히 기대하지 않았더라도 느끼신 변화는 그대로 기록할 수 있습니다. 기대가 작았다는 사실만으로 약의 작용과 다른 요인을 구분하기는 어렵습니다.';
+    if (review.answerBelief==='unsure')
+      return '복용 전 생각이 잘 기억나지 않으면 추측해서 채우지 않아도 됩니다. 실제로 느낀 변화와 시점을 먼저 정리해 보세요.';
+    if (review.counsel) return '약에 대해 들은 설명과 본인이 예상한 효과는 다를 수 있습니다. 실제로 편해지기 시작한 시점도 함께 살펴보세요.';
+    if (review.answerBelief==='stated')
+      return '복용 전에 예상한 내용과 실제로 느낀 변화를 나눠 보세요. 예상과 일치해도 기대 때문에 나아졌다고 단정할 수 없습니다.';
+    if (review.fromReply)
+      return '답변에서 증상이 나아졌다고 말씀하셨어요. 좋아진 시점과 당시 상황을 함께 살펴보면 진료에서 경과를 설명하는 데 도움이 됩니다.';
+    return '';
+  }
+  const hasCue=text=>term.test(normalizedContext(text)) || relief(normalizedContext(text));
+  return {assess,ask,relief,replyNote,hasCue};
+})();
+
+// Keep the research summary and the patient's own account in separate
+// sections. All research links use fixed catalogue entries.
+function expectationMarkup(review,question,canAnswer=false) {
+  const heading=review.info?'플라시보 효과란?':'플라시보 효과도 함께 작용했을까요?';
+  const mechanism=review.pain?
+    '통증이 줄어들 거라는 기대나 이전 치료 경험은 뇌가 통증 신호를 조절하는 데 영향을 줄 수 있습니다.':
+    '치료에 대한 기대나 이전의 치료 경험은 증상을 느끼는 방식에 영향을 줄 수 있습니다.';
+  const nuance=review.belief==='low'?'기대가 크지 않았다는 점도 진료에서 이야기할 수 있습니다.':
+    review.interval?'얼마 만에 나아졌는지만으로 원인을 판단할 수는 없습니다.':'';
+  const narrative=review.info?
+    '치료에 대한 기대나 이전 경험 등 치료를 받는 상황이 증상 완화에 기여하는 현상입니다. 실제 약을 사용할 때도 나타날 수 있습니다.':
+    mechanism+' 이 효과는 약의 작용과 함께 나타날 수 있습니다. 휴식이 도움이 됐거나 증상이 자연스럽게 잦아들었을 수도 있습니다.';
+  const research=review.migraine?
+    '편두통이 있는 66명을 대상으로 한 연구에서는 리자트립탄과 위약 모두 어떤 설명을 들었는지에 따라 참여자가 보고한 통증 완화 정도가 달랐습니다.':
+    review.pain?'건강한 성인에게 같은 농도의 진통제를 투여한 실험에서 기대에 따라 통증 완화 정도와 뇌의 통증 조절 회로 활동이 달라졌습니다.':
+    '위약을 받은 집단과 치료를 받지 않은 집단을 비교한 연구들을 종합하면, 통증처럼 스스로 평가한 일부 증상에서 차이가 있었고 결과는 연구마다 달랐습니다.';
+  const first=review.migraine?'migraineContext':review.pain?'painContext':'expectation';
+  return '<section class="expectation" data-expectation="'+(review.info?'information':'hypothesis')+'">'+
+    '<h3>'+heading+'</h3><p>'+narrative+'</p>'+
+    '<small>'+(nuance?nuance+' ':'')+'문답만으로 약효와 플라시보 효과를 구분할 수 없습니다.'+
+    (review.info && !review.took?'':' 확인을 위해 임의로 약을 거르거나 바꾸지 마세요.')+'</small>'+
+    (question?'<div class="expectation-question"><b>이어서 확인할 점</b><p>'+esc(question)+'</p>'+
+      (canAnswer?'<button type="button" data-answer-expectation aria-controls="interview">이 질문에 답하기</button>':'')+'</div>':'')+
+    '<details class="expectation-evidence"'+(review.general?' open':'')+'><summary>연구에서는 어떻게 확인했나요?</summary><p>'+research+
+    ' 위약을 받은 뒤 나아진 사람 중에는 자연스럽게 회복된 사람도 있을 수 있습니다. 집단의 평균 결과로 개인에게 어떤 요인이 얼마나 작용했는지 판단할 수 없습니다.</p>'+
+    '<div class="links">'+cite(first)+cite('placeboReview')+'</div></details></section>';
+}
+
 // Posty v3-1758 (d0a17a8d1f7a), author-approved sentence cues from review.js.
 // These are linguistic observations, not a pharmacovigilance causality scale.
 // Only Yacktail assigns the labels below, with separate handling of attribution,
@@ -6553,9 +6803,11 @@ function readRelation(text,known=false,names=[]) {
   const syntax=koreanSyntax.turn(text);
   const priorSymptom=/(?:아파서|아팠는데|아팠고|아프기시작|두통이있어서|아파가지고|불편해서|아픈상태에서|증상이있어|통증이있어|두통이생겨|두통때문에).{0,25}(?:약을?)?(?:먹었|먹고|복용했|복용하고|투약했)/u.test(s);
   const before=priorSymptom || /(?:먹기|투약|맞기|복용하기|복용|쓰기|시작하기)(?:한참|훨씬)?전(?!체|문)/u.test(s);
-  const later=/(?:먹고(?:나서|난뒤|난후)?|먹었(?:는데|더니|고나서)|먹은(?:직후|뒤|이후|다음|후)|먹자마자|먹었더니|먹으니|복용(?:하고|하자마자|한)?(?:나서|뒤|이후|직후|후|다음)|맞고나서|투약(?:한)?(?:후|뒤))/u.exec(s);
+  const later=/(?:먹고(?:나서|난뒤|난후)?|먹었(?:는데|더니|고나서)|먹은(?:직후|뒤|이후|다음|후|지)|먹자마자|먹으니|복용(?:하고|하자마자|한)?(?:나서|뒤|이후|직후|후|다음)|복용(?:했더니|했는데|하니|한지|하고)|맞고나서|투약(?:한)?(?:후|뒤))/u.exec(s);
   const after=!!later;
-  const change=/(?:아팠|아파|아픈|아프|통증|두통|불편|아픔|증상|나았|나아[졌져]|좋아졌|괜찮아|졸려|졸리|졸음|어지|심해|심했|시작|생겼|나빠|떨|두근|불안|잠이|잠을|울렁|구토|입이마|오심|부작용|두드러기|설사|토했|피곤|설쳤|불면|힘들|그랬|있었|사라졌|나타났|악화|호전)/u.test(s);
+  const following=after?s.slice(later.index+later[0].length):'';
+  const relief=after && expectationReview.relief(following,text);
+  const change=relief || /(?:아팠|아파|아픈|아프|통증|두통|불편|아픔|증상|나았|나아[졌져]|좋아졌|괜찮아|졸려|졸리|졸음|어지|심해|심했|시작|생겼|나빠|떨|두근|불안|잠이|잠을|울렁|구토|입이마|오심|부작용|두드러기|설사|토했|피곤|설쳤|불면|힘들|그랬|있었|사라졌|나타났|악화|호전)/u.test(s);
   // Bind the causal expression to a medicine. “약을 먹었지만 과로 때문에”
   // cannot be reworded as a claim about the drug.
   const named=names.map(normalizedContext).filter(Boolean).some(n=>
@@ -6569,17 +6821,17 @@ function readRelation(text,known=false,names=[]) {
     message:'다른 사람의 경험, 인용, 정정 또는 가정일 수 있어 복용과 증상을 연결하지 않았습니다.'};
   const negated=/(?:안아팠|아프지않|아프진않|안아파|졸리지않|두근거리지않|(?:증상|통증|두통)(?:은|이)?없|괜찮았|멀쩡했)/u;
   const earlier=after?s.slice(0,later.index):s;
-  const following=after?s.slice(later.index+later[0].length):'';
   const clearBefore=before && negated.test(earlier);
-  const clearAfter=after && negated.test(following);
+  const clearAfter=after && !relief && negated.test(following);
   const deniedCause=reason && /(?:때문(?:이|은)?아니|과무관|과관련(?:이|은)?없|원인이?아니|부작용이?아니)/u.test(s);
   const denial=deniedCause || (clearAfter && (!before || clearBefore)) || (!after && clearBefore);
   const direction=after && !denial?(clearAfter?'증상 없음':/(?:더심해|심해졌|심해져|심해짐|더아|악화|더잦아|더자주)/u.test(following)?'심해짐':
-    /(?:나아졌|나아짐|줄었|가라앉|사라졌|호전|덜아|좋아졌|덜해졌)/u.test(following)?'완화':
+    relief?'완화':
     /(?:변화가?없|그대로|차이가?없|똑같)/u.test(following)?'변화 없음':''):'';
   const symptom=/(?:머리|두통)/u.test(s)?'두통':/(?:아팠|아파|아픈|아프|통증)/u.test(s)?'통증':
     /(?:졸려|졸음|졸리)/u.test(s)?'졸림':/어지/u.test(s)?'어지럼':/두근/u.test(s)?'두근거림':'증상';
-  const order=(clearBefore && after?'복용 전 증상 없음 · 복용 뒤 '+symptom+' 호소':
+  const order=direction==='완화' && !before?'복용 뒤 '+symptom+' 완화':
+    (clearBefore && after?'복용 전 증상 없음 · 복용 뒤 '+symptom+' 호소':
     before && after?'복용 전부터 '+symptom+' 호소 · 복용 후 경과':before?'복용 전부터 '+symptom+' 호소':after?'복용 뒤 '+symptom+' 호소':'시점 미확인')+
     (direction?' · '+direction:'');
   if (denial) return {id:'denial',label:'부정 표현',order:deniedCause && (after || before) && !clearAfter?order:'부정한 내용 확인 필요',
@@ -6753,6 +7005,7 @@ function replyInstruction(interview,hasMedicine) {
 function instructionContent(kind,topic,items,request) {
   const meds=[...new Set(items.filter(d=>d.id!=='alcohol'))];
   const t=topic?.id, risk=clinicalAlerts[t];
+  const review=expectationReview.assess(request);
   let [act,check]=adviceBySymptom[t] || visitAdvice[kind] || visitAdvice.general;
   if (!t && kind==='general' && !request?.interview?.held) {
     const row=patientRelations(request).at(-1)?.[0];
@@ -6777,7 +7030,11 @@ function instructionContent(kind,topic,items,request) {
     notes.push('같은 메틸페니데이트라도 제형에 따라 방출되는 시간이 다릅니다. 포장에 적힌 제품명과 복용 시각, 불편이 두드러진 시간대를 함께 알려 주세요.');
   else if (kind==='h' && meds.some(d=>d.id==='acetaminophen'))
     notes.push('다른 진통제와 감기약 포장에도 아세트아미노펜이 적혀 있는지 확인해 주세요. 과량 복용이 의심되면 증상이 없어도 즉시 119에 연락하세요.');
-  const reply=replyInstruction(request?.interview,!!meds.length);
+  if (review && !review.info && !risk && kind==='general') {
+    act='증상이 나아진 때와 그 상태가 얼마나 이어졌는지 적어 보세요. 원인을 확인하려고 약을 거르거나 임의로 양을 바꾸지 마세요.';
+    check='복용 전 증상이 어떻게 달라지고 있었는지, 그날 휴식이나 수면 등 다른 변화도 있었는지 알려 주세요.';
+  }
+  const reply=expectationReview.replyNote(review)?'':replyInstruction(request?.interview,!!meds.length);
   return {act:risk || act,check:risk?'증상이 새로 생겼다면 기록하느라 진료를 늦추지 마세요.':check,reply,notes,meds};
 }
 function adviceMarkup(kind,topic,items,request){
@@ -6951,6 +7208,13 @@ function careMarkup(kind,description,drugsInContext,raw,topic) {
   const options=draft && !(it?.question && !it.answer)?questionCandidates(draft):[];
   const chosen=options.find(q=>q.text===description?.additionalQuestion) || options[0];
   const question=draft?chosen?.text:followUpQuestion(kind,description?.followUp,medication);
+  const review=expectationReview.assess(description);
+  const improvement=review && !review.info;
+  const context=review?expectationMarkup(review,question,!it):'';
+  // An informational query does not establish a symptom or a need for care.
+  if (review?.info && !review.took && !topic && !medication)
+    return '<details class="visit-panel"><summary id="care-heading"><span>용어 설명</span><b>치료에 대한 기대와 증상 변화</b></summary>'+
+      '<div class="visit-card">'+context+'</div></details>';
   const nextStep=['p','u','e','l'].includes(kind)?'새로 생기거나 빠르게 심해졌다면 오늘 진료를 받으세요.':'증상이 새로 생겼거나 심해지면 오늘 의료기관에 문의하세요. 불편이 반복되면 진료를 예약하세요.';
   const title=topic?topic.name+'에 관해':theme?theme.name+'에 관해':'진료 전에 확인할 점';
   const suggested=description?.prompt?.id===kind || description?.interview?.theme===kind || !topic && kind!=='general';
@@ -6958,10 +7222,11 @@ function careMarkup(kind,description,drugsInContext,raw,topic) {
   const relevant=description?.meds?.filter(m=>m.status==='affirmed' && activeContext(m) && !m.held && !m.warning && drugsInContext.includes(m.drug)) || [];
   const hypotheses=topic && relationRows.length && !description.interview?.held && !relationRows.some(([r])=>['hold','denial'].includes(r.id)) ?
     [...new Set(relevant.map(m=>m.drug))].filter(d=>relation(topic,d)).slice(0,2):[];
-  const discussion=hypotheses.length?hypotheses.map(d=>'<p><b>'+esc(d.name)+'</b> '+esc(relation(topic,d).hypothesis)+'</p>').join('')+
-    '<small>개인의 증상이 약 때문에 생겼는지는 확인되지 않았습니다.</small>':
-    '<p>약과 관련된 변화일 수도 있고, 원래 있던 증상이 달라졌거나 수면이나 식사 등 다른 요인이 영향을 줬을 수도 있습니다. 복용 전에도 비슷한 일이 있었는지, 전후로 무엇이 달라졌는지 확인합니다.</p>';
-  const showHypothesis=relationRows.some(([r])=>r.id==='neutral' || r.id==='uncertain' || r.id==='claimed');
+  const discussion=hypotheses.length?hypotheses.map(d=>'<div class="mechanism-idea"><b>'+esc(d.name)+'의 작용</b><p>'+
+    esc(relation(topic,d).hypothesis.replace(/^그렇다면 /u,''))+'</p></div>').join('')+
+    (improvement?'':'<small>개인의 증상이 약 때문에 생겼는지는 확인되지 않았습니다.</small>'):
+    improvement?'':'<p>약과 관련된 변화일 수도 있고, 원래 있던 증상이 달라졌거나 수면이나 식사 등 다른 요인이 영향을 줬을 수도 있습니다. 복용 전에도 비슷한 일이 있었는지, 전후로 무엇이 달라졌는지 확인합니다.</p>';
+  const showHypothesis=improvement || !review && relationRows.some(([r])=>r.id==='neutral' || r.id==='uncertain' || r.id==='claimed');
   const asked=description?.interview?.askedDanger;
   const caution=asked && !enteringSentence?'<aside class="visit-caution"><b>질문에 언급된 응급 신호</b> · 실제 증상으로 기록하지 않았습니다. '+
     emergencyText[asked]+' <a href="tel:119">119 전화 연결</a></aside>':'';
@@ -6970,11 +7235,11 @@ function careMarkup(kind,description,drugsInContext,raw,topic) {
   return '<details class="visit-panel"><summary id="care-heading"><span>진료 준비</span>'+
     '<b>'+title+(suggested?' · 문맥 추정':'')+'</b><span>어디에 가면 될까요?</span></summary>'+
     '<div class="visit-card">'+caution+relationMarkup(description)+contextClues(description,relationRows)+
-    (showHypothesis?'<div class="app-idea"><b>앱이 제시한 가설</b>'+discussion+'</div>':'')+
+    (showHypothesis?'<div class="app-idea"><b>앱이 제시한 가설</b>'+discussion+context+'</div>':context)+
     adviceMarkup(kind,topic,drugsInContext,description)+
     '<details class="visit-reason"><summary>왜 이렇게 조언할까요?</summary><p class="visit-why">'+why+'</p><p class="visit-diff">'+difference+'</p></details>'+
     (!enteringSentence && description?.interview?.answer?
-      '<div class="visit-answer">'+explanationMarkup(description.interview)+'</div>':'')+
+      '<div class="visit-answer">'+explanationMarkup(description.interview,review)+'</div>':'')+
     '<div class="visit-route"><div><span>어디에 가면 될까요?</span><strong>'+department+'</strong></div>'+
     '<p>'+condition+nextStep+' '+medicationNote+'</p><nav class="links" aria-label="진료기관 찾기">'+
     sourceLink(careLinks.hospital,'병원 찾기')+(mental?sourceLink(careLinks.mental,'정신건강기관 찾기'):'')+
@@ -7036,7 +7301,8 @@ function carePlan(draft,request=draft,terms=[],items=[],crisis=false,observed=''
   const unspecific=draft && !draft.pending.length && !draft.tags.length && !draft.meds.length &&
     /(?:진료를?받|병원에?가|어디로가|어느과|도와주세요|몸이아|증상이|아파요|불편해요)/u.test(normalizedContext(raw));
   const kind=careByTopic[focus?.id] || context ||
-    (unspecific || request?.interview?.answer || patientRelations(request).length || (raw && items.length && !request?.pending?.length)?'general':'');
+    (unspecific || request?.interview?.answer || patientRelations(request).length || (raw && items.length && !request?.pending?.length) ||
+      expectationReview.assess(request)?'general':'');
   return {raw,terms,items,risk,urgent,focus,kind};
 }
 function renderCare(draft,crisis=false) {
@@ -7072,12 +7338,15 @@ function renderCare(draft,crisis=false) {
     host.innerHTML=careMarkup(kind,request,items,raw || terms.map(t=>t.name).join(', '),focus);
   }
   host.hidden=!host.hasChildNodes();
+  const answer=host.querySelector('[data-answer-expectation]');
+  if (answer && (reply.value.trim() || heard.value.trim() || draftText!==request?.raw && editor.value.trim()!==request?.raw))
+    answer.remove();
   if (!host.hidden) emphasizeUrgency(host);
-  if ($('visit-note')) {
+  if (host.querySelector('.visit-panel')) {
     visitIdentity=identity;
     host.querySelector('.visit-panel').open=open;
-    for (const detail of host.querySelectorAll('.visit-card details')) detail.open=expanded.includes(detail.className);
-    if (edited) {
+    if (same) for (const detail of host.querySelectorAll('.visit-card details')) detail.open=expanded.includes(detail.className);
+    if (edited && $('visit-note')) {
       const note=$('visit-note');
       note.value=previous.value;
       if (writing) {note.focus({preventScroll:true});note.setSelectionRange(...cursor);}
@@ -7923,6 +8192,15 @@ const questionFrames=(()=>{
     '다른 제품':treatment('다른 제품','현재 함께 확인할 다른 약이나 건강기능식품이 있나요?'),
     '식사와의 관계':treatment('식사와의 관계','약을 드신 시각과 식사 시각 사이에는 어느 정도 간격이 있었나요?'),
     '궁금한 점':treatment('궁금한 점','약의 작용과 사용 후 변화 중 어떤 부분을 알아보고 싶으신가요?'),
+    // An expectation is optional. Ask about past experience only.
+    '복용 전 기대':experience('복용 전 기대','{제품:을} 드시기 전에는 어떤 변화가 있을 거라고 예상하셨나요?'),
+    '기대의 배경':experience('기대의 배경','그렇게 예상하신 데 영향을 준 경험이나 설명이 있었나요?'),
+    '설명 전후':course('설명 전후','약에 대한 설명을 듣고 실제로 드시기 전까지 증상에 변화가 있었나요?'),
+    '복용 직전의 경과':course('복용 직전의 경과','{제품:을} 드시기 직전까지 증상은 심해지고 있었나요, 비슷했나요, 이미 줄고 있었나요?'),
+    '예상과 실제':experience('예상과 실제','실제로 느낀 변화 중 미리 예상한 것과 달랐던 점이 있나요?'),
+    '평소의 호전':course('평소의 호전','예전에도 비슷한 증상이 저절로 가라앉은 적이 있나요?'),
+    '실제로 느낀 변화':body('관찰한 변화','{제품:을} 드신 뒤 무엇이 달라졌나요, 아니면 별다른 변화가 없었나요?'),
+    '질문의 맥락':experience('질문의 맥락','직접 겪은 변화가 궁금하신가요, 연구에서 플라시보 효과를 어떻게 구별하는지 궁금하신가요?'),
     // 일반 정보
     '관심 증상':treatment('관심 증상','{약:의} 작용을 어떤 증상이나 상황과 연결해서 알아보고 싶으신가요?'),
     '치료 목표':treatment('치료 목표','이미 시작된 편두통을 줄이는 과정과 다음 발작을 예방하는 과정 중 어느 쪽이 궁금하신가요?'),
@@ -8309,8 +8587,8 @@ const medicineDetails=(()=>{
       routine('생활 영향','증상은 비슷해도 하루 일과에서 조금 수월해진 일은 있나요?',/수월|생활|행동|출근|학교|집안일|지장|일과|조금이라도|나아진건/),
       body('관찰한 변화','기대한 효과 외에 새로 느낀 불편도 있나요?',/불편|이상|부작용|새로|추가|어지|졸[리려]|메스|울렁|두근|구토|아파|여전/)
     ]),
-    detail('used','도움이 된 변화',/효과.{0,6}(?:좋|있어|있었|느껴)|나아졌|좋아졌|통증이줄|도움이됐|훨씬편|훨씬덜|효과를봤|진정됐/,[
-      course('효과가 시작된 때','약을 {드시:관형} 뒤 처음 나아졌다고 느끼기까지 얼마나 걸렸나요?',/분|시간|일후|일뒤|주후|주뒤|개월|먹자마자|직후|바로|금방|며칠|처음부터/),
+    detail('improved','도움이 된 변화',/./,[
+      course('효과가 시작된 때','약을 {드시:관형} 뒤 처음 나아졌다고 느끼기까지 얼마나 걸렸나요?',/처음부터|걸렸|얼마뒤인지모|시간이?기억/),
       treatment('달라진 증상','가장 먼저 나아졌다고 느낀 증상은 무엇인가요?',/두통|통증|잠|수면|어지|졸[렵리려]|불안|기분|우울|집중|떨|아프|식욕|두근|발작/),
       routine('되찾은 활동','조금 나아진 뒤 다시 할 수 있게 된 일이 있나요?',/다시할|할수있|수월|일할|일이|운동|공부|출근|활동|외출|학교|생활/),
       course('도움이 이어진 시간','편해진 상태는 어느 정도 이어졌나요?',/지속|계속|아직|지금도|내내|시간동안|시간씩|다시|종일|잠시|잠깐/),
@@ -8373,7 +8651,9 @@ const medicineDetails=(()=>{
     ]),
     detail('used','진통제와 통증 완화',/진통제|아세트아미노펜|타이레놀|이부프로펜|이지엔6|나프록센|덱시부프로펜|울트라셋|트라마돌|수마트립탄|나라트립탄|리자트립탄/,[
       course('통증과 첫 복용','통증이 시작된 뒤 처음 약을 드시기까지 얼마나 지났나요?',/시간|분|바로|직후|미리|나자마자|시작하자|먹고나서|약먹고|복용후|먹으니/,/아파서|아팠는데|때문에|두통이있어|통증이있어|통증을줄이/),
-      body('통증이 줄어든 정도','약을 {드시:관형} 뒤 통증이 완전히 가셨나요, 견딜 만한 정도로 줄었나요?',/완전히|사라|조금|절반|약간|남아|하나도|점에서|참을만|반정도|아직도/,/나아|가라앉|효과가있|줄었|덜아|좋아졌|편해졌/),
+    ]),
+    detail('painRelief','진통제 복용 뒤의 변화',/진통제|아세트아미노펜|타이레놀|이부프로펜|이지엔6|나프록센|덱시부프로펜|울트라셋|트라마돌|수마트립탄|나라트립탄|리자트립탄/,[
+      body('통증이 줄어든 정도','약을 {드시:관형} 뒤 통증이 완전히 가셨나요, 견딜 만한 정도로 줄었나요?',/완전히|사라|없어졌|가셨|다나았|조금|절반|약간|남아|하나도|점에서|참을만|반정도|아직도/,/나아|가라앉|효과가있|줄었|덜아|좋아졌|편해졌/),
       course('통증이 돌아온 때','조금 편해졌다가 같은 날 다시 통증이 시작된 적이 있나요?',/다시|재발|또아|계속|여전히|줄지않|돌아왔|없어지지|지금은|방금/,/두통|통증|아파서|아팠는데/),
       routine('생활 영향','통증이 줄었을 때 하던 일을 다시 할 수 있었나요?',/복귀|다시할|일을|할수있|생활|학교|회사|누워|출근|운동/,/나아|가라앉|줄었|덜아|좋아졌|편해졌/)
     ]),
@@ -8434,9 +8714,19 @@ const followupPlanner=(()=>{
     '음주와 복용 순서':'복용 간격','제품의 방출 방식':'방출 방식','약효를 판단한 변화':'관찰한 변화',
     '변경 뒤의 간격':'발현 간격','변화한 기간':'지속 시간','다시 잠든 시각':'다시 잠들기',
     '경험과 전언':'직접 본 변화','변경 전후 제품':'변경한 약','장소를 옮긴 뒤':'악화 요인',
-    '졸림의 경과':'지속 시간','걱정이 가라앉는 때':'완화 요인'
+    '되찾은 활동':'생활 영향','일상에서의 변화':'생활 영향','졸림의 경과':'지속 시간','걱정이 가라앉는 때':'완화 요인'
   };
   const alreadyAsked={
+    '복용 전 기대':/기대|예상|생각하셨|생각했|믿었|들거라고|나을거라|예측/,
+    '기대의 배경':/경험이나설명|설명.{0,7}들|누구에게|계기|기대한이유|왜그렇게|영향을준/,
+    '설명 전후':/설명.{0,12}(?:전|듣|후|뒤)|듣고나서/,
+    '복용 직전의 경과':/직전|전부터|이미줄|전에도|(?:먹기|드시기|복용)전.{0,10}(?:경과|어땠|상태|증상)/,
+    '예상과 실제':/실제.{0,12}(?:예상|기대)|(?:예상|기대).{0,15}(?:실제|달랐|차이|비교)/,
+    '평소의 호전':/평소|저절로|자연히|전에도|예전에는|예전에도/,
+    '관찰한 변화':/무엇이달라|뭐가달라|어떤변화|어땠|효과가있/,
+    '효과가 시작된 때':/몇분|몇시간|걸렸|얼마(?:나|만|뒤)|언제|바로|직후/,
+    '도움이 이어진 시간':/얼마나.{0,8}(?:갔|갔나|지속|이어)|지속시간|얼마동안/,
+    '같은 시기의 다른 변화':/다른변화|약외에|생활.{0,6}변화|휴식|식사|수면/,
     '시작 시점':/언제부터|시작[한했된됐]|처음언제|처음[생느]|생긴지|발생시/,
     '지속 시간':/얼마나.{0,7}(?:이어|가[나요]|지속|오래)|지속시간|몇분|몇시간동안|한번에얼마/,
     '빈도':/몇번|몇회|얼마나자주|빈도|며칠에|일주일에|하루에/,
@@ -8827,6 +9117,8 @@ const followupPlanner=(()=>{
     const patient=line+'|'+answer;
     const asked=compact(it?.question);
     const scores=Object.fromEntries(caseQuestions.map(({id},i)=>[id,draft.followUp?.[i]||0]));
+    const review=expectationReview.assess(draft);
+    const improved=review && !review.info;
     const options=new Map();
     let focus='general',voice={};
     const add=(id,key,source,priority,nouns)=>{
@@ -8835,6 +9127,7 @@ const followupPlanner=(()=>{
       if (asked && (compact(text)===asked || alreadyAsked[key]?.test(asked) ||
           alreadyAsked[group]?.test(asked) || group===(groups[it.key]||it.key))) return;
       if (key==='생활 영향' && affected.test(patient)) return;
+      if (improved && ['불안과 몸의 초조함','연결할 반응','기대한 변화','효과의 경과','관찰한 변화'].includes(key)) return;
       if (key==='제품 이름' && meds.some(m=>m.fromReply && m.checked && m.drug.id!=='alcohol')) return;
       if ((key==='빈도' || key==='이전 경험') && frequency.test(patient) ||
           group==='지속 시간' && duration.test(patient) || key==='악화 요인' && causeCue.test(patient) ||
@@ -8871,7 +9164,7 @@ const followupPlanner=(()=>{
     const self=grammar.self || /돌아가신.{0,6}(?:그리|생각|보고싶)|사별한뒤|사별하고/.test(line) || /(?:^|[\s,.])(?:저|제가|내가|저는|저도|나는|나도|난|내|제|나|전)(?:\s|$)|제가|저는|내가|저한테|나한테|저더러|더러|나보고|제몸|내몸/.test(raw);
     const someoneElse=!self && (grammar.other || [...tags,...meds].some(t=>t.status==='other') && !safeTags.length && !med.usable.length);
     const reported=grammar.reported && !self && !keys.length || /예문|소설에서|드라마에서|인용문/.test(line);
-    const replyCorrection=answer && (it.held || /정정|잘못말|그게아니라|사실은.{0,8}아니|(?:두통|통증|졸림|불안|증상|어지럼)(?:이|은)?(?:아니|없어졌)|지금은(?:괜찮|없어)|아무증상도없/.test(answer));
+    const replyCorrection=answer && !improved && (it.held || /정정|잘못말|그게아니라|사실은.{0,8}아니|(?:두통|통증|졸림|불안|증상|어지럼)(?:이|은)?(?:아니|없어졌)|지금은(?:괜찮|없어)|아무증상도없/.test(answer));
     if (replyCorrection) {
       offer('답변 정정',150);
       return finish();
@@ -8887,7 +9180,7 @@ const followupPlanner=(()=>{
     const concern=concernCue.some(re=>re.test(anchor));
     const account=indirectAccount(line,voice,draft);
     const witness=/한다고|다고[하했해]|했대|하더라고|물었대|나보고|저더러|누가그러|들었|한다더|말해줬/.test(line);
-    if (someoneElse || reported) {
+    if (!improved && (someoneElse || reported)) {
       if (!reported && !concern && !tags.length && !meds.length && !keys.length && !account) return [];
       if (witness && /기억|모른|못봤|녹음|생각나|생각안|모르|모릅|정신차|기억이안|들은이야기/.test(line))
         offer('경험과 전언',105);
@@ -8905,8 +9198,13 @@ const followupPlanner=(()=>{
       }
       return finish();
     }
-    if (grammar.correction && (meds.some(m=>m.held||m.warning) || !keys.length)) {
+    if (!improved && grammar.correction && (meds.some(m=>m.held||m.warning) || !keys.length)) {
       offer('정정 확인',150);
+      return finish();
+    }
+    if (review?.info) {
+      focus='information';
+      expectationReview.ask(review,offer);
       return finish();
     }
     const query=knowledge(anchor || line);
@@ -8919,16 +9217,17 @@ const followupPlanner=(()=>{
       generalQuery && (medInfo || hypothetical) || medInfo && !experienced.test(line));
     const supportsMedicine=med.mentionsDrug && !unresolved.length && !grammar.correction;
     const details=()=>{
-      const modes=new Set(info?['info']:['drug']);
+      const modes=new Set(info && !improved?['info']:['drug']);
       if (med.compare) modes.add('compare');
       if (med.mixing) modes.add('mix');
-      if (med.took) modes.add('used');
+      if (med.took || improved) modes.add('used');
+      if (improved && review.pain) modes.add('painRelief');
       if (med.planned && !info && !med.mixing) modes.add('planned');
       if (med.changed) modes.add('changed');
       for (const d of medicineDetails) if (d.modes.some(m=>modes.has(m)) && d.cue.test(query))
-        supply(d.items,info?127:107);
+        supply(d.items,d.modes.includes('painRelief')?114:info?127:107);
     };
-    if (supportsMedicine && info) {
+    if (supportsMedicine && info && !improved) {
       focus='information';
       details();
       if (!med.compare || !options.size)
@@ -8938,6 +9237,25 @@ const followupPlanner=(()=>{
     const primary=generalQuery || med.mixing && keys[0]==='alcohol'?'':keys[0];
     const profile=followupTopics[primary];
     focus=primary || (med.mentionsDrug?'medication':'general');
+    if (improved) {
+      expectationReview.ask(review,offer);
+      // Use relief-specific chronology, not questions about the onset of
+      // an adverse event. Never turn the improvement into a new complaint.
+      for (const d of medicineDetails) if (d.modes.includes('improved')) {
+        for (const item of d.items) {
+          if (item.key==='효과가 시작된 때' && review.interval) continue;
+          supply([item],item.key==='효과가 시작된 때'?134:105);
+        }
+      }
+      if (supportsMedicine) {
+        details();
+        medicationQuestions({...med,took:true},'',patient,(id,...args)=>{
+          if (['제품 이름','표시 함량','복용량','다른 제품','방출 방식','복용 시각','사용 기간'].includes(id))
+            offer(id,...args);
+        });
+      }
+      return finish();
+    }
     if (profile) {
       supply(profile.items,92);
       for (const d of questionDetails) if (d.topics.includes(primary) && d.cue.test(anchor)) supply(d.items,100);
@@ -9136,8 +9454,10 @@ function interviewNote(interview) {
   return [(question? (generated?'앱이 제안한 예시 질문':'직접 입력한 질문')+'\n'+question:''),
     (answer?'내 답변\n'+answer:'')].filter(Boolean).join('\n\n');
 }
-function explanationMarkup(interview) {
+function explanationMarkup(interview,review) {
   if (!interview) return '';
+  const context=expectationReview.replyNote(review);
+  if (interview.answer && context) return '<p><b>복용 전 생각과 실제 변화</b>'+context+'</p>';
   const {aspect,reason,note,held}=interview;
   const specific=interview.focus==='palpitations'?{
     body:['두근거림과 맥박','가슴이 뛰는 느낌과 실제로 맥박이 빠르거나 불규칙한 것은 다를 수 있습니다. 쉬고 있을 때도 이어지는지가 단서입니다.',
@@ -9187,10 +9507,10 @@ const meshTerms = {
 // Topic, drug and pair mappings use stable PubMed identifiers from sources.json.
 // The live search below is separate and never changes a clinical conclusion.
 const topicPapers = {
-  dizziness:['postural'],headache:['episodicHeadache'],nausea:['gastrointestinal'],palpitations:['pulse'],dryMouth:['drymouth'],
-  migraine:['migraine','cgrp2'],depression:['depression','ssri'],anxiety:['anxiety'],panic:['panic'],
+  dizziness:['postural'],headache:['episodicHeadache','expectation','placeboReview'],nausea:['gastrointestinal'],palpitations:['pulse'],dryMouth:['drymouth'],
+  migraine:['migraine','cgrp2','migraineContext','placeboReview'],depression:['depression','ssri'],anxiety:['anxiety','expectation','placeboReview'],panic:['panic'],
   insomnia:['insomnia','sleepmodel'],adhd:['adhd','adhdmodel'],bipolar:['bipolar','circadian'],
-  ocd:['ocd','ocdmodel'],psychosis:['psychosisefficacy','psychosis'],epilepsy:['epilepsy'],pain:['pain'],
+  ocd:['ocd','ocdmodel'],psychosis:['psychosisefficacy','psychosis'],epilepsy:['epilepsy'],pain:['pain','painContext','placeboReview'],
   parkinson:['parkinson'],dementia:['dementia','memantine'],tremor:['tremor','druginduced'],
   sleepiness:['drowsiness'],weight:['weights'],akathisia:['akathisia'],dystonia:['dystonia'],
   tardive:['tardive'],parkinsonism:['parkinsonism'],discontinuation:['discontinuation','withdrawal','anxietywithdrawal'],
@@ -9264,18 +9584,21 @@ function bars(names,rows) {
     rows.map(([outcome,a,b])=>'<div class="metric"><b>'+outcome+'</b><div>'+[a,b].map((v,i)=>
       '<span class="bar-line"><span class="visually-hidden">'+names[i]+'</span><span class="track"><span style="width:'+v+'%"></span></span>'+v+'%</span>').join('')+'</div></div>').join('');
 }
+function placeboComparison() {
+  return '<p class="subtext">위약군에서도 시간이 지나며 증상이 자연스럽게 나아질 수 있습니다. 위약군의 호전 비율 전체를 플라시보 효과로 해석할 수 없습니다. '+cite('placeboReview')+'</p>';
+}
 function studyFindings(t,d) {
   if (t.id==='migraine' && d.id==='acetaminophen') {
     return studyPanel('acute','성인 편두통 발작 · 2시간 후 반응',
       bars(['아세트아미노펜','위약'],[['통증 완화',56,36],['통증 소실',19,10]])+
       '<p>중등도 이상 통증이 있던 성인에서 2시간 뒤 통증이 가벼워진 경우와 완전히 사라진 경우를 나눠 비교했습니다. 완화에는 소실도 포함되므로 두 비율을 더하지 않습니다.</p>'+
-      '<p>2013년 Cochrane 고찰에는 11개 연구, 2,942명이 포함됐습니다. 위 수치는 그중 단일제와 위약을 비교한 결과이며 개인의 성공 확률이나 복용 지침이 아닙니다.</p>');
+      '<p>2013년 Cochrane 고찰에는 11개 연구, 2,942명이 포함됐습니다. 위 수치는 그중 단일제와 위약을 비교한 결과이며 개인의 성공 확률이나 복용 지침이 아닙니다.</p>'+placeboComparison());
   }
   if (t.id==='anxiety' && d.id==='escitalopram') {
     return studyPanel('escitalopramgad','범불안장애가 있는 성인 · 8주 후 반응',
       bars(['에스시탈로프람','위약'],[['치료 반응',58,38]])+
       '<p>성인 외래환자 315명을 무작위 배정한 이중 눈가림 연구입니다. 8주 시점에 해밀턴 불안 척도(HAM-A)가 평균 11.3점과 7.4점씩 감소했습니다. 집단 간 차이는 3.9점이었습니다.</p>'+
-      '<p>중간에 평가가 끊긴 경우 마지막 관찰값을 사용한 분석입니다. 치료 반응은 연구가 정한 호전 기준을 뜻합니다. 일시적인 긴장이나 다른 불안 증상에 같은 수치를 적용할 수 없습니다.</p>');
+      '<p>중간에 평가가 끊긴 경우 마지막 관찰값을 사용한 분석입니다. 치료 반응은 연구가 정한 호전 기준을 뜻합니다. 일시적인 긴장이나 다른 불안 증상에 같은 수치를 적용할 수 없습니다.</p>'+placeboComparison());
   }
   if (t.id==='adhd' && ['methylphenidate','atomoxetine'].includes(d.id)) {
     const methyl=d.id==='methylphenidate';
@@ -9753,6 +10076,7 @@ function about(view) {
   if (view==='guide') info[1]+='<h3>허가 의약품 찾기</h3><p>성분명만 검색하면 해당 제품도 나열됩니다. 속방과 서방을 함께 누르면 두 방식이 모두 확인된 제품이 남습니다. ‘미분류’는 방출 방식을 확인하지 못했다는 뜻입니다.</p>'+
     '<h3>진료 질문과 내 답변</h3><p>의사에게 들은 질문이 없다면 ‘질문 만들기’를 누르세요. ‘다른 질문’과 ‘이전 질문’으로 첫 문장에 맞는 예시를 고를 수 있어요. 답변을 적으면 이어서 확인할 질문과 진료 메모가 표시됩니다. 질문에만 나온 약과 증상은 기록에 추가하지 않습니다.</p>'+
     '<p>“약을 먹고 나서 아팠다”는 시간 순서를 보고한 말입니다. 약이 원인이라는 표현이 없으면 인과관계를 ‘중립’으로 표시합니다. “약 때문인 것 같다”는 본인의 추측으로 구분합니다.</p>'+
+    '<p>문장 입력기의 ‘호전과 기대감’ 예시에서 ‘이 질문에 답하기’를 누르면 약을 먹기 전에 예상한 변화와 실제로 편해진 시점을 나눠 살펴봅니다. 문답만으로 플라시보 효과를 판별할 수 없습니다.</p>'+
     '<p>'+$('parser-credit').innerHTML+'</p>';
   if (view==='sources') info[1]+='<h3>품목 검색 범위</h3><p>식품의약품안전처 의약품안전나라의 '+esc(medicineData.date)+' 기준 정상 허가 완제의약품 '+quantityText(medicineData.count)+'개를 검색합니다. 제품 목록에 있어도 성분 해설이나 상호작용 정보가 없을 수 있습니다. 허가 상태와 실제 유통 여부는 다를 수 있습니다.</p>';
   const fullHelp=$('portable-help') ? '<button data-help-page>전체 도움말</button>' : sourceLink('./information.html','전체 도움말');
@@ -9826,6 +10150,14 @@ function submit(value) {
   if (composing) return;
   if (!value.trim()) {directory();return;}
   const emergency=urgentSigns(value);
+  // From a fresh search, keep the complete account for follow-up instead
+  // of discarding everything but the recognized tag and ingredient.
+  if (!emergency && !selected.length && !tag && !editor.value.trim() &&
+      expectationReview.hasCue(value) && expectationReview.assess(splitSentence(value,localNet))) {
+    clearInput();
+    moveToSentence(value);
+    return;
+  }
   if (!emergency && (productQuestions(value.normalize('NFKC'),localNet).length ||
       /울트라셋/u.test(value.replace(/\s/gu,'')) && !lookupMedicine(value) && scanQuestion(value).some(e=>e.combination))) {
     moveToSentence(value);return;
@@ -9976,7 +10308,7 @@ function observations(report) {
     (hasRepeated ? note(2,'같은 성분의 기록이 두 건 이상입니다. 이전 약물의 영향이 남아 있을 수 있습니다. 성분 중복과 총복용량을 약사에게 확인하세요.'):'')+
     (report.pairs.length ? '<p>여러 약물이 겹치면 '+(report.pairs[0].level ? '특히 <b>'+report.pairs[0].notes[0].title+'</b> 항목을 확인하세요.' : '효과와 부작용이 어떻게 달라질지 이 자료만으로 판단할 수 없습니다.')+' 발생 가능성과 강도는 용량·제형·신체 상태에 따라 다릅니다.</p>' : '')+
     '<h3>관찰 결과</h3>'+(observed.length?sorted.map((r,i)=>r.outcome.trim()?'<p class="outcome"><b>기록 '+(i+1)+' · '+byId.get(r.id).name+'</b><br>'+esc(r.outcome)+'</p>':'').join(''):'<p>아직 직접 기록한 변화가 없습니다. 위 내용은 가능한 반응에 대한 설명이며 개인에게 실제로 일어난 결과는 알 수 없습니다.</p>')+
-    '<button class="sample" data-edit>'+icon('plus')+'내가 관찰한 변화 기록</button></article>';
+    observationDiscussion()+'<button class="sample" data-edit>'+icon('plus')+'내가 관찰한 변화 기록</button></article>';
 }
 $('results').addEventListener('change',e=>recordHistory(e.target));
 function render() {
@@ -10248,7 +10580,7 @@ function applyExtra(draft,scores) {
   readerState('ready','기기 내 상세 문맥 분석 완료');
   if (enteringSentence && it===sentenceDraft?.interview) {
     const summary=$('reply-summary');
-    summary.innerHTML=explanationMarkup(it);
+    summary.innerHTML=explanationMarkup(it,expectationReview.assess(draft));
     summary.hidden=!summary.hasChildNodes();
     if (!summary.hidden) emphasizeUrgency(summary);
     renderSupport(draft);
@@ -10356,7 +10688,7 @@ function joinInterview(next,raw) {
     if (generatedKey) next.interview.key=generatedKey;
   }
   const summary=$('reply-summary');
-  summary.innerHTML=explanationMarkup(next.interview);
+  summary.innerHTML=explanationMarkup(next.interview,expectationReview.assess(next));
   summary.hidden=!summary.hasChildNodes();
   if (!summary.hidden) emphasizeUrgency(summary);
   for (const field of [heard,reply]) field.classList.toggle('urgent-input',!!(urgentSigns(field.value) || safetyMentions(field.value).length));
@@ -10405,6 +10737,8 @@ function syncQuestions(next) {
   const step=$('question-step');
   step.hidden=index<0;
   step.textContent=index<0?'':questionStep(index);
+  if (generatedKey==='복용 전 기대')
+    $('question-hint').textContent='특별히 기대한 것이 없거나 잘 기억나지 않아도 그대로 적어 주세요. 약을 드시기 전의 생각과 그 뒤에 느낀 변화를 나눠 봅니다.';
   const generate=$('make-question'),back=$('back-question');
   generate.hidden=answered || !questionOptions.length || index===0 && questionOptions.length===1;
   back.hidden=index<0 || questionOptions.length<2;
@@ -10442,6 +10776,18 @@ function chooseQuestion(direction) {
   heard.focus({preventScroll:true});
 }
 $('make-question').onclick=()=>chooseQuestion(1);
+$('care-guide').addEventListener('click',event=>{
+  if (!event.target.closest('[data-answer-expectation]') || !sentenceDraft || sentenceComposing ||
+      heard.value.trim() || reply.value.trim() || draftText!==editor.value) return;
+  if (!enteringSentence) {
+    if (visitContext?.raw!==draftText) return;
+    setEntry(true,false);
+  }
+  interviewBox.open=true;
+  chooseQuestion(1);
+  if (generatedLine) reply.focus();
+  interviewBox.scrollIntoView({block:'center'});
+});
 $('back-question').onclick=()=>chooseQuestion(-1);
 $('more-question').onclick=()=>{
   if (!questionOptions.length || !sentenceDraft?.interview?.answer || sentenceComposing || draftText!==editor.value) return;
@@ -10703,8 +11049,10 @@ function updatePreview(preserve=false) {
   syncQuestions(next);
   const apply=$('apply-sentence');
   apply.disabled=!count && !guideOnly;
-  apply.firstChild.nodeValue=guideOnly?(urgent?'안전 안내 보기':'진료 예시 보기'):'분석하기';
+  const information=guideOnly && expectationReview.assess(next)?.info;
+  apply.firstChild.nodeValue=guideOnly?(urgent?'안전 안내 보기':information?'용어 설명 보기':'진료 예시 보기'):'분석하기';
   if (guideOnly) $('sentence-tip').textContent=urgent?'위급한 경우 아래 안내를 먼저 확인하세요.':'아래에서 진료 예시를 확인할 수 있습니다. 약이나 증상을 추가하면 태그도 찾습니다.';
+  if (information) $('sentence-tip').textContent='아래에서 플라시보 효과의 뜻과 연구 근거를 볼 수 있습니다.';
   feedback('');
   previewNotice();
   renderSupport(next);
@@ -10886,9 +11234,12 @@ render();
 <p>‘문맥 추정’은 문장에서 짐작한 검색 주제입니다. 과거 경험, 부정 표현, 다른 사람 이야기는 잘못 구분할 수 있습니다. 체크된 항목과 복용 기록을 검토한 뒤 <b>분석하기</b>를 누르세요. 새 문장으로 분석하면 이전 분석과 기록이 교체됩니다.</p>
 <p>‘에이스’처럼 간식과 약 이름이 겹치면 제품을 직접 확인하기 전까지 약에서 제외합니다. ‘이지엔6’의 6은 제품명에 들어가는 숫자입니다. ‘이지엔 6캅셀’처럼 수량으로도 읽힐 때는 두 가지를 나누어 확인합니다. 포장에 적힌 한 단위의 함량과 실제 복용량은 다릅니다.</p>
 <h2>진료 질문과 내 답변</h2>
-<p>첫 문장 다음에 의사에게 실제로 들은 질문을 적거나 <b>질문 만들기</b>를 누르세요. 첫 문장을 바탕으로 690개 기본 문항 중 관련된 내용을 골라 Posty 구문 생성기로 예시를 만듭니다. <b>다른 질문</b>과 <b>이전 질문</b>으로 살펴볼 수 있습니다. 응급 안내가 필요하거나 문맥이 부족하면 질문을 생략할 수 있습니다.</p>
+<p>첫 문장 다음에 의사에게 실제로 들은 질문을 적거나 <b>질문 만들기</b>를 누르세요. 첫 문장을 바탕으로 698개 기본 문항 중 관련된 내용을 골라 Posty 구문 생성기로 예시를 만듭니다. <b>다른 질문</b>과 <b>이전 질문</b>으로 살펴볼 수 있습니다. 응급 안내가 필요하거나 문맥이 부족하면 질문을 생략할 수 있습니다.</p>
 <p>“글씨를 쓸 때 왼손이 떨려요”라고 적으면 글씨를 쓰기 시작할 때부터 떨리는지 묻습니다. “10분쯤 쓰면 떨리기 시작해요”라고 답하면 쓰기를 멈춘 뒤에도 떨리는지 물어봅니다. <b>다른 추가 질문</b>을 눌러도 직접 입력한 대화는 그대로이고, 진료 메모에 표시되는 예시만 바뀝니다.</p>
 <p>질문에만 나온 약이나 증상은 복용 기록에 추가하지 않습니다. 답변을 적은 뒤 첫 문장을 수정하면 이전 대화와 연결할지 다시 확인합니다. 문답으로 약효나 플라시보 효과를 판별할 수 없습니다.</p>
+<h3>복용 뒤 편해진 이유가 궁금할 때</h3>
+<p>문장 입력기의 <b>호전과 기대감</b> 예시를 눌러 보세요. 약의 작용, 치료에 대한 기대나 이전 경험, 시간이 지나며 증상이 저절로 줄었을 가능성을 살펴봅니다. <b>이 질문에 답하기</b>를 누르면 약을 먹기 전 무엇을 예상했는지 묻습니다. 특별한 기대가 없었거나 기억나지 않아도 그대로 적어 주세요.</p>
+<p>답변에 따라 그런 예상을 하게 된 계기나 약을 먹기 직전의 증상 변화를 묻습니다. <b>연구에서는 어떻게 확인했나요?</b>를 열면 관련 연구를 볼 수 있습니다. 확인하려고 약을 임의로 거르거나 바꾸지 마세요.</p>
 <p>“약을 먹고 나서 아팠다”에서는 복용 뒤 통증을 느꼈다는 사실을 보고했습니다. ‘중립’은 약 때문인지에 대한 의견을 밝히지 않았다는 뜻입니다. 증상의 심각도와는 관계가 없습니다. “약 때문인 것 같다”는 본인의 추측입니다. <b>앱이 제시한 가설</b>은 별도로 표시합니다.</p>
 <p>가상 진료 예시에는 증상이 있을 때 주의할 행동, 진료 때 확인할 사항과 진료과가 나옵니다. 의료진에게 보여 줄 메모를 편집하고 복사할 수 있습니다. 복사한 내용은 기기의 클립보드에 남을 수 있습니다.</p>
 <h2>보고서를 해석할 때</h2>
