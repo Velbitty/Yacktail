@@ -880,11 +880,109 @@ textarea{resize:vertical}
 .study .subtext a{color:var(--blue);text-decoration:underline;text-underline-offset:3px}
 .study .subtext a .i{margin-left:4px;vertical-align:-.12em;width:1em;height:1em}
 strong.urgent-term,.prose strong.urgent-term,.urgent-input,.urgent-tag b,.urgent-tag:not([aria-pressed=true]){color:var(--danger)}
+
+/* Direct microphone affordances and a separate, disposable recognition draft. */
+.voice-key,#interview .voice-key,#medicine-search .voice-key{display:inline-flex;align-items:center;justify-content:center;
+  flex:none;gap:4px;min-width:38px;min-height:38px;padding:0 8px;margin:0;background:var(--blue-bg);color:var(--blue);
+  border-radius:10px;font-size:13px;font-weight:670;text-decoration:none;white-space:nowrap}
+.voice-key .i{width:19px;height:19px;stroke-width:2}
+.voice-key:hover,#interview .voice-key:hover,#medicine-search .voice-key:hover{color:var(--on);background:var(--blue)}
+#query-form .voice-key{min-height:40px;min-width:40px}
+#query-form .voice-key .i{width:21px;height:21px}
+#medicine-search .voice-key{min-height:41px}
+.writing-tools{flex-wrap:wrap;gap:5px}
+#network-state{min-width:0}
+.record-actions{display:flex;justify-content:space-between;gap:10px;align-items:center;margin-top:8px}
+#voice-dialog{width:min(474px,calc(100% - 22px));max-height:min(92dvh,770px);border-radius:18px;background:var(--sheet)}
+#voice-dialog .dialog-head{gap:9px;justify-content:flex-start;padding:12px 16px 12px 21px;flex:none}
+#voice-title{font-size:19px;display:flex;align-items:center;gap:7px;line-height:1.4;white-space:nowrap}
+#voice-title .i{color:var(--blue);stroke-width:2.25;width:20px}
+#voice-field{font-weight:660;font-size:12px;line-height:1.35;border-radius:7px;padding:4px 7px;background:var(--blue-bg);color:var(--blue)}
+#voice-close{margin-left:auto}
+.voice-body{padding:16px 21px 20px;overflow-y:auto;overscroll-behavior:contain;font-size:14px;line-height:1.55}
+.voice-mode{padding:11px 14px;background:var(--hover);border-radius:12px}
+.voice-mode>div,.voice-caption,.voice-listen,.voice-actions,.speech-controls{display:flex;align-items:center;justify-content:space-between;gap:6px 12px;flex-wrap:wrap}
+.voice-mode b{font-size:14px}
+#voice-pack{color:var(--blue);font-weight:700;min-height:32px;text-decoration:underline;text-underline-offset:3px}
+#voice-privacy,#voice-count,#voice-hint{font-size:13px;color:var(--pencil);line-height:1.55}
+#voice-privacy{margin-top:3px}
+.voice-listen{padding:14px 0 16px;gap:8px}
+#voice-state{flex:1 1 125px;font-weight:570;line-height:1.45}
+#voice-state[data-state=notice]{color:var(--caution)}
+#voice-state[data-state=live]{color:var(--danger);font-weight:740}
+#voice-state[data-state=live]::before{content:'';display:inline-block;border-radius:50%;margin:0 7px 1px 0;width:9px;height:9px;background:currentColor}
+#voice-start,#speech-play,#speech-stop{border-radius:10px;min-height:42px;padding:7px 14px;gap:6px;font-size:14px;font-weight:680;
+  background:var(--blue);color:var(--on);white-space:nowrap}
+#voice-start.listening{background:var(--alert-bg);color:var(--danger)}
+#voice-start .i,#speech-play .i,#speech-stop .i{width:18px;height:18px}
+.voice-body button:disabled,#speech-reader button:disabled{background:var(--hover);color:var(--pencil)}
+.voice-caption label{font-weight:700}
+#voice-count{font-variant-numeric:tabular-nums}
+#voice-count.urgent-input{color:var(--danger)}
+#voice-text{margin:6px 0 7px;min-height:90px;max-height:35dvh;background:var(--field);font-size:16px;resize:vertical}
+#voice-text[aria-invalid=true]{border-color:var(--danger)}
+#voice-text.urgent-input{color:var(--danger);font-weight:780}
+#voice-text[readonly]{background:var(--hover)}
+#voice-danger{background:var(--alert-bg);color:var(--danger);font-weight:760;padding:9px 12px;border-radius:8px;margin:9px 0}
+#voice-danger a{text-decoration:underline}
+.voice-actions{justify-content:flex-end;gap:9px;margin-top:17px}
+#voice-cancel,#voice-apply{font-weight:670;font-size:15px;min-height:43px;padding:0 18px;border-radius:10px}
+#voice-cancel{color:var(--pencil)}
+#voice-cancel:hover,#speech-back:hover{background:var(--hover)}
+#speech-reader{max-width:900px;margin:16px auto 0;padding:10px 13px;background:var(--sheet);border:1px solid var(--line);
+  border-radius:15px;box-shadow:0 2px 0 var(--shadow)}
+#speech-reader.speaking{position:sticky;top:6px;z-index:4;border-color:var(--blue)}
+.speech-controls{justify-content:flex-start;gap:7px}
+#speech-play{min-height:39px;background:var(--ink);color:var(--on)}
+#speech-stop{min-height:39px;color:var(--danger);background:var(--alert-bg);padding-inline:9px}
+#speech-reader select{width:auto;max-width:100%;border:1px solid var(--line);background:var(--field);border-radius:9px;min-height:39px;padding:4px 8px;font-weight:570;font-size:14px;cursor:pointer}
+#speech-reader #speech-part{flex:1 1 135px;min-width:0}
+#speech-status:empty{display:none}
+#speech-status{font-weight:560;color:var(--pencil);font-size:13px;padding:7px 3px 0}
+#speech-consent{margin-top:10px;font-size:14px;line-height:1.55;background:var(--hover);border-radius:10px;padding:12px 16px;text-align:right}
+#speech-consent p{text-align:left;margin-bottom:10px}
+#speech-consent button{min-height:38px;font-weight:660;padding:6px 11px;border-radius:8px}
+#speech-confirm{background:var(--ink);color:var(--on)}
+@media(max-width:520px){
+  #speech-reader{padding:9px 10px}
+  .speech-controls{gap:6px}
+  #speech-play{padding:6px 10px}
+  #speech-reader #speech-part{flex-basis:110px;font-size:13px;padding-inline:5px}
+  #speech-reader #speech-rate{font-size:13px;padding-inline:5px}
+  #speech-reader.speaking #speech-part{order:4;flex-basis:100%}
+  #speech-reader.speaking #speech-rate{margin-left:auto}
+  .voice-key,#interview .voice-key,#medicine-search .voice-key{min-height:36px;min-width:36px}
+}
+@media(max-width:420px){
+  .search-box>.i,.writing-tools:has(#sentence-clear:not([hidden])) .voice-key span{display:none}
+  #query-form{gap:6px}
+  #query-form #erase{margin-inline:-4px}
+  #query-form .voice-key{min-width:36px;min-height:38px}
+  #voice-dialog .dialog-head{padding:9px 10px 9px 15px;gap:6px}
+  #voice-title{font-size:17px;gap:4px}
+  .voice-body{padding:12px 14px 15px}
+  #voice-start{padding-inline:11px}
+  #medicine-search{flex-wrap:wrap}
+  #medicine-search input{flex:1 1 98px}
+}
+@media(max-width:370px){
+  #speech-reader #speech-part{order:4;flex-basis:100%}
+  #speech-rate{margin-left:auto}
+  #voice-title .i{display:none}
+  .voice-listen{flex-direction:column;align-items:stretch}
+  #voice-state{flex:auto}
+}
+@media print{#speech-reader,.voice-key,#voice-dialog{display:none!important}}
 </style>
 </head>
 <body>
 <svg xmlns="http://www.w3.org/2000/svg" aria-hidden="true" style="display:none">
   <symbol id="search-icon" viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="7.5"/><path d="m16 16 5.5 5.5"/></symbol>
+  <symbol id="microphone" viewBox="0 0 24 24"><rect x="8.5" y="2" width="7" height="12" rx="3.5"/><path d="M5 10.5a7 7 0 0 0 14 0M12 17.5V22m-3.5 0h7"/></symbol>
+  <symbol id="stop-voice" viewBox="0 0 24 24"><rect x="5" y="5" width="14" height="14" rx="2" fill="currentColor" stroke="none"/></symbol>
+  <symbol id="speaker" viewBox="0 0 24 24"><path d="M3 9h4l5-4v14l-5-4H3zM15.5 8.5a5 5 0 0 1 0 7M18.5 5.5a9 9 0 0 1 0 13"/></symbol>
+  <symbol id="pause-voice" viewBox="0 0 24 24"><path d="M8 5v14M16 5v14" stroke-width="3.7"/></symbol>
+  <symbol id="play-voice" viewBox="0 0 24 24"><path d="M7 4v16l12-8z" fill="currentColor"/></symbol>
   <symbol id="help" viewBox="0 0 24 24"><path d="M7.6 8a4.4 4.4 0 1 1 7 3.6Q12 13 12 15.2"/><circle fill="currentColor" stroke="none" cx="12" cy="19.6" r="1.45"/></symbol>
   <symbol id="download" viewBox="0 0 24 24"><path d="M4 15v4q0 1 1 1h14q1 0 1-1v-4M12 3v12m-5-5 5 5 5-5"/></symbol>
   <symbol id="auto" viewBox="0 0 24 24"><rect x="2" y="3" width="20" height="14" rx="2.5"/><path d="M12 17v4m-4 0h8"/></symbol>
@@ -969,7 +1067,7 @@ strong.urgent-term,.prose strong.urgent-term,.urgent-input,.urgent-tag b,.urgent
   <path d="M35 1.8q.5 6 5.2 6.7Q35.6 9 35 15q-.8-5.9-5.4-6.5Q34 7.7 35 1.8Z" fill="currentColor" stroke-width="1.6"/>
   <path d="M30 29.8v8m-4-4h8" stroke-width="2.6"/>
 </svg>
-<span>Yacktail</span><small>v0.1.7</small></a>
+<span>Yacktail</span><small>v0.1.8</small></a>
   <div class="tools">
     <button type="button" class="install" id="install-open" aria-label="앱 설치" title="앱 설치" hidden><svg class="i" aria-hidden="true"><use href="#download"/></svg><span>앱 설치</span></button>
     <button type="button" class="help" id="help-open" aria-label="도움말" title="도움말"><svg class="i" aria-hidden="true"><use href="#help"/></svg></button>
@@ -1054,6 +1152,7 @@ strong.urgent-term,.prose strong.urgent-term,.urgent-input,.urgent-tag b,.urgent
     <textarea id="sentence-input" rows="3" maxlength="500" aria-label="약물과 증상에 관한 문장" aria-describedby="sentence-tip" placeholder="예) 2시간 전 렉사프로 한 알을 먹었는데 자꾸 눈이 감겨요." autocomplete="off" autocapitalize="off" spellcheck="false"></textarea>
     <div class="writing-tools">
       <span id="network-state" role="status"></span>
+      <button type="button" class="voice-key" data-voice="sentence-input" title="문장 음성 입력" aria-label="문장 음성 입력" aria-haspopup="dialog" aria-controls="voice-dialog"><svg class="i" aria-hidden="true"><use href="#microphone"/></svg><span>음성 입력</span></button>
       <span id="length" aria-hidden="true">0 / 500</span>
       <button type="button" class="plain" id="sentence-clear" hidden>지우기</button>
     </div>
@@ -1065,6 +1164,7 @@ strong.urgent-term,.prose strong.urgent-term,.urgent-input,.urgent-tag b,.urgent
       <div class="interview-line">
         <label for="heard-question" id="question-label">의사에게 들은 질문</label>
         <div class="question-controls">
+          <button type="button" class="voice-key" data-voice="heard-question" title="질문 음성 입력" aria-label="질문 음성 입력" aria-haspopup="dialog" aria-controls="voice-dialog"><svg class="i" aria-hidden="true"><use href="#microphone"/></svg></button>
           <button type="button" id="back-question" aria-controls="heard-question" hidden>이전 질문</button>
           <button type="button" id="make-question" aria-controls="heard-question" hidden>질문 만들기</button>
         </div>
@@ -1074,7 +1174,10 @@ strong.urgent-term,.prose strong.urgent-term,.urgent-input,.urgent-tag b,.urgent
       <p id="question-hint">질문은 답변의 맥락으로만 읽습니다. 질문 속 약과 증상은 기록에 넣지 않습니다.</p>
       <div class="interview-line">
         <label for="patient-reply">내 답변</label>
-        <button type="button" id="clear-interview" hidden>질문·답변 지우기</button>
+        <div class="question-controls">
+          <button type="button" class="voice-key" data-voice="patient-reply" title="내 답변 음성 입력" aria-label="내 답변 음성 입력" aria-haspopup="dialog" aria-controls="voice-dialog"><svg class="i" aria-hidden="true"><use href="#microphone"/></svg></button>
+          <button type="button" id="clear-interview" hidden>질문·답변 지우기</button>
+        </div>
       </div>
       <textarea id="patient-reply" rows="3" maxlength="500" autocomplete="off" spellcheck="false" placeholder="예) 지난주부터 아침에 심해요. 약을 먹기 전부터 그랬어요."></textarea>
       <div id="link-interview" hidden>
@@ -1116,6 +1219,7 @@ strong.urgent-term,.prose strong.urgent-term,.urgent-input,.urgent-tag b,.urgent
         <svg class="i" aria-hidden="true"><use href="#search-icon"/></svg>
         <input id="query" type="text" role="combobox" aria-label="약물명 또는 증상 태그 검색" aria-autocomplete="list" aria-expanded="false" aria-controls="suggestions" aria-describedby="query-tip" autocomplete="off" autocapitalize="off" spellcheck="false" maxlength="500" placeholder="약물명 또는 #증상 태그 입력" enterkeyhint="search">
         <button type="button" id="erase" aria-label="검색어 지우기" class="icon" hidden><svg class="i" aria-hidden="true"><use href="#cross"/></svg></button>
+        <button type="button" class="voice-key" data-voice="query" aria-label="검색어 음성 입력" title="음성 입력" aria-haspopup="dialog" aria-controls="voice-dialog"><svg class="i" aria-hidden="true"><use href="#microphone"/></svg></button>
         <button class="primary" id="submit"><span>분석하기</span><svg class="i" aria-hidden="true"><use href="#arrow"/></svg></button>
       </form>
       <span class="visually-hidden" id="query-tip">여러 약은 쉼표로 구분하세요. 방향키로 항목을 고르고 Enter로 추가할 수 있습니다.</span>
@@ -1135,6 +1239,20 @@ strong.urgent-term,.prose strong.urgent-term,.urgent-input,.urgent-tag b,.urgent
     <div class="add-row" hidden><button id="tag-select"># 증상 태그 선택</button><button data-category="">약물 목록 <svg class="i" aria-hidden="true"><use href="#chevron"/></svg></button></div>
   </section>
   <aside id="support" aria-label="도움과 상담" hidden></aside>
+  <section id="speech-reader" aria-label="답변 읽어주기" hidden>
+    <div class="speech-controls">
+      <button type="button" id="speech-play"><svg class="i" aria-hidden="true"><use href="#speaker"/></svg><span>답변 듣기</span></button>
+      <button type="button" id="speech-stop" hidden><svg class="i" aria-hidden="true"><use href="#stop-voice"/></svg>중지</button>
+      <select id="speech-part" aria-label="읽어 줄 내용"></select>
+      <select id="speech-rate" aria-label="읽기 속도"><option value="0.85">0.85배</option><option value="1" selected>1배</option><option value="1.15">1.15배</option><option value="1.3">1.3배</option></select>
+    </div>
+    <p id="speech-status" role="status" aria-atomic="true"></p>
+    <div id="speech-consent" hidden>
+      <p id="speech-notice">기기 내 한국어 음성을 확인할 수 없습니다. 약 이름이나 증상이 포함된 앱의 설명이 브라우저 음성 서비스로 전송될 수 있습니다. 주변에 들려도 괜찮은 곳에서 재생하세요.</p>
+      <button type="button" id="speech-back">취소</button>
+      <button type="button" id="speech-confirm" aria-describedby="speech-notice">브라우저 음성으로 듣기</button>
+    </div>
+  </section>
   <section id="care-guide" aria-labelledby="care-heading" hidden></section>
   <section id="medicines" aria-label="식약처 허가 의약품" hidden>
   <details id="medicine-panel">
@@ -1143,6 +1261,7 @@ strong.urgent-term,.prose strong.urgent-term,.urgent-input,.urgent-tag b,.urgent
       <form id="medicine-search" role="search" aria-label="식약처 품목 검색">
         <select id="medicine-scope" aria-label="검색 기준"><option value="auto">자동 구분</option><option value="ingredient">성분명</option><option value="brand">제품명</option></select>
         <input type="search" id="medicine-input" maxlength="500" autocomplete="off" spellcheck="false" aria-label="성분명, 제품명 또는 품목기준코드" placeholder="성분명, 제품명, 품목코드">
+        <button type="button" class="voice-key" data-voice="medicine-input" title="의약품 음성 입력" aria-label="의약품 음성 입력" aria-haspopup="dialog" aria-controls="voice-dialog"><svg class="i" aria-hidden="true"><use href="#microphone"/></svg></button>
         <button class="primary">검색</button>
       </form>
       <div id="medicine-filter">
@@ -1192,6 +1311,34 @@ strong.urgent-term,.prose strong.urgent-term,.urgent-input,.urgent-tag b,.urgent
   <div class="dialog-head"><h2 id="modal-heading"></h2><button type="button" id="close" class="icon" aria-label="닫기"><svg class="i" aria-hidden="true"><use href="#cross"/></svg></button></div>
   <div id="modal-body"></div>
 </dialog>
+<dialog id="voice-dialog" aria-labelledby="voice-title voice-field" aria-describedby="voice-privacy">
+  <div class="dialog-head">
+    <h2 id="voice-title"><svg class="i" aria-hidden="true"><use href="#microphone"/></svg>음성 입력</h2>
+    <span id="voice-field"></span>
+    <button type="button" class="icon" id="voice-close" aria-label="음성 입력 닫기"><svg class="i" aria-hidden="true"><use href="#cross"/></svg></button>
+  </div>
+  <div class="voice-body">
+    <div class="voice-mode">
+      <div><b id="voice-method">한국어 음성 인식</b><button type="button" id="voice-pack" hidden>한국어 팩 설치</button></div>
+      <p id="voice-privacy"></p>
+    </div>
+    <div class="voice-listen">
+      <p id="voice-state" role="status" aria-atomic="true"></p>
+      <button type="button" id="voice-start" aria-describedby="voice-privacy">
+        <svg class="i" aria-hidden="true"><use href="#microphone"/></svg><span>말하기 시작</span>
+      </button>
+    </div>
+    <div class="voice-caption"><label for="voice-text">인식한 내용</label><span id="voice-count"></span></div>
+    <textarea id="voice-text" rows="3" autocomplete="off" autocapitalize="off" spellcheck="false" aria-describedby="voice-hint voice-count" placeholder="말한 내용을 여기서 확인하고 고칠 수 있어요."></textarea>
+    <p id="voice-danger" role="alert" hidden>지금 위급하다면 입력을 멈추고 <a href="tel:119">119에 전화하세요</a>.<span id="voice-support" hidden> <a href="tel:109">자살예방상담 109</a>는 24시간 연결됩니다.</span></p>
+    <p id="voice-hint">약 이름과 함량, 수량, 시각이 맞는지 확인하세요. <span id="voice-insert"></span></p>
+    <div class="voice-actions">
+      <button type="button" id="voice-cancel">취소</button>
+      <button type="button" class="primary" id="voice-apply" disabled>입력하기</button>
+    </div>
+  </div>
+</dialog>
+
 <template id="support-card">
   <div class="safety-help" hidden>
     <h2><svg class="i" aria-hidden="true"><use href="#alert"/></svg>지금 안전을 지키기 어렵다면</h2>
@@ -5156,7 +5303,8 @@ function recordRow(r) {
   return '<fieldset data-original="'+esc(r.id)+'" data-product="'+esc(r.product||'')+'" data-brand="'+esc(r.brand||'')+'"><legend>복용 기록</legend><div class="fields"><label>성분<select name="id">'+selected.map(d=>'<option value="'+d.id+'"'+(d.id===r.id?' selected':'')+'>'+d.name+'</option>').join('')+'</select></label>'+
     fields.map(([key,label,placeholder])=>'<label>'+label+'<input name="'+key+'" maxlength="40" autocomplete="off" placeholder="'+placeholder+'" value="'+esc(r[key]||'')+'"></label>').join('')+
     '</div><label>관찰한 변화<textarea rows="2" name="outcome" maxlength="500" placeholder="실제로 느낀 증상과 변화, 관찰 시각을 적어 보세요.">'+esc(r.outcome||'')+'</textarea></label>'+
-    '<button type="button" class="plain delete-row">이 기록 삭제</button></fieldset>';
+    '<div class="record-actions"><button type="button" class="voice-key" data-voice="outcome" title="관찰한 변화 음성 입력" aria-label="관찰한 변화 음성 입력" aria-haspopup="dialog" aria-controls="voice-dialog">'+icon('microphone')+'음성 입력</button>'+
+    '<button type="button" class="plain delete-row">이 기록 삭제</button></div></fieldset>';
 }
 function editRecords() {
   const draft=[...records,...selected.filter(d=>!records.some(r=>r.id===d.id)).map(d=>({id:d.id}))].slice(0,30);
@@ -10073,7 +10221,9 @@ function about(view) {
     emergency:['응급 상황 안내','<h3>한국에서는 119에 연락하세요</h3><p>호흡 곤란, 깨우기 어려운 상태, 발작, 실신, 얼굴·목의 급격한 부종, 고열과 근육 경직·혼란, 즉각적인 자살·자해 위험이 있으면 검색을 이어가지 말고 응급 도움을 요청하세요.</p><p>과량 복용이 의심되면 증상이 없어도 즉시 응급 진료를 받으세요. 억지로 토하게 하지 말고 약 포장과 복용 시각, 복용량 정보를 준비하세요. 해외에서는 현지 응급 번호를 이용하세요.</p><a class="call" href="tel:119">119 전화 연결</a> · <a class="call" href="tel:109">109 자살예방상담</a>']
   }[view];
   if (view==='guide') info[1]+='<h3>문장으로 검색하기</h3><p>문장 입력기에 복용 기록이나 증상을 적으면 약물과 주제를 나눠 보여 줍니다. 체크한 항목만 분석합니다. 시점과 수량은 기록 수정에서 확인하세요. 약이나 과자에 모두 쓰이는 이름은 제품을 고르기 전까지 제외합니다.</p><p>기기에서 실행하는 한국어 문맥 모델은 진단 도구가 아닙니다. 문장에 없는 증상을 추정하거나 중요한 표현을 놓칠 수 있습니다. 이 기기에서 문장을 학습하거나 분석 서버로 보내지 않습니다.</p>';
-  if (view==='guide') info[1]+='<h3>허가 의약품 찾기</h3><p>성분명만 검색하면 해당 제품도 나열됩니다. 속방과 서방을 함께 누르면 두 방식이 모두 확인된 제품이 남습니다. ‘미분류’는 방출 방식을 확인하지 못했다는 뜻입니다.</p>'+
+  if (view==='guide') info[1]+='<h3>음성 입력과 답변 듣기</h3><p>마이크를 누른 뒤 인식 방식과 전송 안내를 확인하고 말하기를 시작하세요. 인식한 약 이름과 수량은 직접 확인하고 고칠 수 있습니다. 답변 듣기에서는 설명이나 질문을 골라 재생하고 잠시 멈추거나 중지할 수 있습니다.</p>'+
+    '<p>기기 내 한국어 기능을 우선합니다. 브라우저의 온라인 인식을 시작하면 음성이, 온라인 음성 합성에 동의하면 약 이름이나 증상이 담긴 설명이 서비스 제공사로 전송될 수 있습니다. 이 앱은 녹음을 보관하지 않습니다.</p>'+
+    '<h3>허가 의약품 찾기</h3><p>성분명만 검색하면 해당 제품도 나열됩니다. 속방과 서방을 함께 누르면 두 방식이 모두 확인된 제품이 남습니다. ‘미분류’는 방출 방식을 확인하지 못했다는 뜻입니다.</p>'+
     '<h3>진료 질문과 내 답변</h3><p>의사에게 들은 질문이 없다면 ‘질문 만들기’를 누르세요. ‘다른 질문’과 ‘이전 질문’으로 첫 문장에 맞는 예시를 고를 수 있어요. 답변을 적으면 이어서 확인할 질문과 진료 메모가 표시됩니다. 질문에만 나온 약과 증상은 기록에 추가하지 않습니다.</p>'+
     '<p>“약을 먹고 나서 아팠다”는 시간 순서를 보고한 말입니다. 약이 원인이라는 표현이 없으면 인과관계를 ‘중립’으로 표시합니다. “약 때문인 것 같다”는 본인의 추측으로 구분합니다.</p>'+
     '<p>문장 입력기의 ‘호전과 기대감’ 예시에서 ‘이 질문에 답하기’를 누르면 약을 먹기 전에 예상한 변화와 실제로 편해진 시점을 나눠 살펴봅니다. 문답만으로 플라시보 효과를 판별할 수 없습니다.</p>'+
@@ -11210,6 +11360,445 @@ document.addEventListener('click',e=>{
 attachVisitEvents();
 browse(view);
 render();
+
+// Read authored answers only. A report can also contain a private memo,
+// observations, edited quantities and quoted input. Never read the whole page.
+const speechReader=(()=>{
+  const bar=$('speech-reader'),part=$('speech-part'),play=$('speech-play'),rate=$('speech-rate');
+  const stopButton=$('speech-stop'),status=$('speech-status'),consent=$('speech-consent');
+  const output=$('results'),guide=$('care-guide');
+  const lines=(root,selector)=>root?[...root.querySelectorAll(selector)].map(node=>
+    [...node.childNodes].map(child=>child.textContent).join(' ').trim()).filter(Boolean):[];
+  function sections() {
+    const list=[];
+    const add=(id,label,blocks)=>{
+      const content=blocks.filter(Boolean).join('\n');
+      if (content) list.push({id,label,content});
+    };
+    const quick=enteringSentence && !$('quick-help').hidden?$('quick-help'):null;
+    const urgent=guide.querySelector('.immediate'),crisis=guide.querySelector('.crisis-care');
+    const help=$('support').querySelector('.safety-help:not([hidden])');
+    if (quick || urgent || crisis || help) {
+      add('safety','안전 안내',[...lines(urgent,'h2,p'),!urgent && quick?.textContent,
+        ...lines(help,'h2,p'),...lines(crisis,'p,blockquote,a[href="tel:109"]')]);
+      if (urgent || quick && !crisis) return list;
+    }
+    const report=output.hidden?null:output;
+    const answer=enteringSentence?$('reply-summary'):guide.querySelector('.visit-answer');
+    const next=enteringSentence?$('further-text'):guide.querySelector('.visit-question');
+    if (answer && !answer.hidden && !crisis)
+      add('answer','답변과 후속 질문',[...lines(answer,'p'),next?.textContent]);
+    if (enteringSentence && generatedLine && heard.value===generatedLine && !reply.value && !crisis)
+      add('question','앱이 만든 질문',[generatedLine]);
+    const idea=guide.querySelector('.app-idea');
+    const expectation=guide.querySelector('.expectation') || report?.querySelector('.expectation');
+    if (expectation) {
+      add('expectation',expectation.dataset.expectation==='information'?'플라시보 효과 설명':'가설과 후속 질문',[
+        ...lines(idea,':scope>b,.mechanism-idea>b,.mechanism-idea>p'),
+        ...lines(expectation,':scope>h3,:scope>p,:scope>small,.expectation-question p')
+      ]);
+      add('study','플라시보 연구 근거',lines(expectation,'.expectation-evidence p'));
+    }
+    const care=()=>{
+      if (!expectation && idea) add('idea','앱이 제시한 가설',[
+        ...lines(idea,'b,p,small'),...lines(guide,'.visit-question')
+      ]);
+      add('care','진료 준비 안내',lines(guide,
+        '.visit-caution,.advice-context,.advice-lines p>b,.advice-lines p>span,.advice>small,.visit-route strong,.visit-route>p'));
+      add('reason','조언의 근거',lines(guide,'.visit-reason p'));
+    };
+    if (enteringSentence || visitContext?.raw) care();
+    if (report) {
+      const warning=lines(report,':scope>.note.level-3');
+      add('pairs','병용 시 확인할 점',lines(report.querySelector('#pair-report'),
+        'h2,.scope,.note,.pair>summary,.pair-note h4,.pair-note p'));
+      const story=report.querySelector('.paper.prose');
+      const content=lines(story,':scope>h2,:scope>p:not(.subtext),.story>h3,.story>p,.story>.note,.story>.hypothesis>b,.story>.hypothesis>p');
+      if (content.length) add('report','분석 보고서',[...warning,...content]);
+      for (const [i,drug] of report.querySelectorAll('.drug-detail').entries()) {
+        const name=drug.querySelector('h3')?.firstChild?.textContent;
+        add('ingredient'+i,name+' 작용과 부작용',[name,...lines(drug,'dt,dd,.note')]);
+      }
+    }
+    if (!enteringSentence && !visitContext?.raw) care();
+    return list;
+  }
+
+  // Short, sequential utterances avoid truncation of long Korean paragraphs.
+  // Respect decimal points and keep telephone numbers intelligible.
+  function chunks(text) {
+    const out=[];
+    const spoken=text.replace(/(?<!\d)119(?!\d)/g,'일일구').replace(/(?<!\d)109(?!\d)/g,'일공구')
+      .replace(/(?:#|·)/g,' ').replace(/(\d)\s*mg\b/gi,'$1 밀리그램').replace(/[ \t]+/g,' ');
+    for (let line of spoken.split(/\n+|(?<=[.!?。！？])\s+/u)) {
+      line=line.trim();
+      while (line.length>104) {
+        let split=line.lastIndexOf(' ',104);
+        if (split<25) split=104;
+        out.push(line.slice(0,split));
+        line=line.slice(split).trim();
+      }
+      if (line) out.push(line);
+    }
+    return out;
+  }
+  let parts=[],run=null,awaiting=null;
+  const selectedPart=()=>parts.find(item=>item.id===part.value);
+  function controls() {
+    const paused=!!run?.paused;
+    play.querySelector('use').setAttribute('href',!run?'#speaker':paused?'#play-voice':'#pause-voice');
+    play.querySelector('span').textContent=!run?'답변 듣기':paused?'계속 듣기':'일시정지';
+    stopButton.hidden=!run;
+    play.disabled=!!awaiting;
+    rate.disabled=!!run;
+    bar.classList.toggle('speaking',!!run);
+    consent.hidden=!awaiting;
+  }
+  function stop(message='') {
+    const old=run;
+    run=awaiting=null;
+    if (old) {
+      clearTimeout(old.timer);
+      try {
+        old.synth.cancel();
+        if (old.synth.paused) old.synth.resume();
+      } catch {}
+    }
+    status.textContent=message;
+    controls();
+  }
+  function sync() {
+    const before=selectedPart(),updated=sections();
+    const keep=before && updated.find(x=>x.id===before.id && x.content===before.content);
+    const key=updated[0]?.id==='safety'?'safety':keep?.id || updated[0]?.id;
+    if (before && (!keep || key!==before.id)) stop();
+    const changed=updated.length!==parts.length || updated.some((item,i)=>
+      item.id!==parts[i].id || item.label!==parts[i].label);
+    parts=updated;
+    if (changed) part.replaceChildren(...parts.map(item=>new Option(item.label,item.id)));
+    if (key) part.value=key;
+    bar.hidden=!parts.length;
+  }
+  function watchdog(session,timeout=45000) {
+    clearTimeout(session.timer);
+    session.timer=setTimeout(()=>{
+      if (run===session) stop('음성 재생이 지연되어 중지했습니다. 기기의 한국어 음성 설정을 확인하세요.');
+    },timeout);
+  }
+  function nextSentence(session) {
+    if (session!==run || session.paused) return;
+    if (session.index>=session.lines.length) return stop('다 읽었습니다.');
+    try {
+      const line=new SpeechSynthesisUtterance(session.lines[session.index]);
+      line.lang='ko-KR';
+      if (session.voice) line.voice=session.voice;
+      line.rate=Number(rate.value);
+      session.line=line;
+      const current=()=>run===session && session.line===line;
+      line.onstart=()=>{if (current() && !session.paused) watchdog(session);};
+      line.onend=()=>{
+        if (!current()) return;
+        clearTimeout(session.timer);
+        session.line=null;
+        session.index++;
+        if (!session.paused) nextSentence(session);
+      };
+      line.onerror=e=>{
+        if (!current()) return;
+        if (session.paused && ['canceled','interrupted'].includes(e.error)) {
+          session.line=null;
+          return;
+        }
+        stop(e.error==='network'?'음성 서비스에 연결하지 못했습니다. 연결 상태를 확인하세요.':
+          '읽어주기를 실행할 수 없습니다. 기기의 한국어 음성과 소리 설정을 확인하세요.');
+      };
+      watchdog(session,session.voice?45000:8000);
+      session.synth.speak(line);
+    } catch {stop('음성 재생을 시작할 수 없습니다. 기기의 한국어 음성을 확인하세요.');}
+  }
+  function begin(approved=false) {
+    sync();
+    const item=selectedPart();
+    if (!item || $('voice-dialog').open || (approved && awaiting!==item.content)) return;
+    const synth=window.speechSynthesis;
+    if (!synth || typeof window.SpeechSynthesisUtterance!=='function')
+      return stop('이 브라우저는 음성 합성(TTS)을 지원하지 않습니다.');
+    let voices=[];
+    try {voices=synth.getVoices();} catch {}
+    const korean=voices.filter(v=>/^ko(?:[-_]|$)/i.test(v.lang));
+    if (voices.length && !korean.length)
+      return stop('한국어 음성을 찾지 못했습니다. 기기의 음성 합성 설정에서 한국어 음성을 추가해 주세요.');
+    const voice=korean.find(v=>v.localService && v.default) || korean.find(v=>v.localService) || korean[0];
+    if (!voice?.localService && !approved) {
+      awaiting=item.content;
+      status.textContent='';
+      controls();
+      $('speech-confirm').focus();
+      return;
+    }
+    awaiting=null;
+    run={synth,voice,lines:chunks(item.content),index:0,paused:false};
+    status.textContent=voice?.localService?'기기 내 한국어 음성으로 읽고 있어요.':'브라우저 한국어 음성으로 읽고 있어요.';
+    controls();
+    nextSentence(run);
+  }
+  play.onclick=()=>{
+    if (!run) return begin();
+    const session=run;
+    try {
+      session.paused=!session.paused;
+      controls();
+      if (session.paused) {
+        clearTimeout(session.timer);
+        status.textContent='잠시 멈췄습니다.';
+        session.synth.pause();
+      } else {
+        status.textContent='이어서 읽고 있어요.';
+        watchdog(session);
+        session.synth.resume();
+        if (!session.line) nextSentence(session);
+      }
+    } catch {stop('재생을 중지했습니다. 처음부터 다시 들을 수 있습니다.');}
+  };
+  $('speech-back').onclick=()=>{stop();play.focus();};
+  $('speech-confirm').onclick=()=>{begin(true);play.focus();};
+  stopButton.onclick=()=>{stop();play.focus();};
+  part.onchange=()=>stop();
+  // Keep earlier speech from outliving an edited case or a newly found alert.
+  const observer=new MutationObserver(sync);
+  for (const node of [output,guide,$('quick-help'),$('support'),$('reply-summary'),$('further-text')])
+    observer.observe(node,{childList:true,subtree:true,characterData:true,attributes:true,attributeFilter:['hidden']});
+  document.addEventListener('input',e=>{
+    if ((run || awaiting) && e.target.closest('#sentence-form,#query-form,#record-form')) stop();
+  },true);
+  document.addEventListener('click',e=>{
+    if ((run || awaiting) && e.target.closest('[data-entry],#reset,#home,#clear-interview,#sentence-clear')) stop();
+  },true);
+  document.addEventListener('visibilitychange',()=>{if (document.hidden) stop();});
+  window.addEventListener('pagehide',()=>stop());
+  sync();
+  return {stop};
+})();
+
+// A recognition session belongs to one field. Keep even final results in a
+// disposable draft until the user checks the drug name, dose and timing.
+(()=>{
+  const dialog=$('voice-dialog'),preview=$('voice-text'),start=$('voice-start');
+  const apply=$('voice-apply'),pack=$('voice-pack'),state=$('voice-state');
+  const fields={query:'태그 입력기','sentence-input':'문장 입력기','heard-question':'의사에게 들은 질문',
+    'patient-reply':'내 답변','medicine-input':'의약품 검색',outcome:'관찰한 변화'};
+  const language={langs:['ko-KR'],processLocally:true};
+  const errors={
+    'not-allowed':'마이크 권한을 확인하세요. 브라우저와 기기 설정에서 마이크 사용을 허용할 수 있습니다.',
+    'service-not-allowed':'브라우저가 음성 인식 서비스를 허용하지 않았습니다.',
+    'audio-capture':'마이크에 연결할 수 없습니다. 기기 연결과 다른 앱의 마이크 사용 여부를 확인하세요.',
+    'no-speech':'말소리를 듣지 못했습니다. 마이크에 가까이 대고 다시 말해 주세요.',
+    network:'음성 인식 서비스에 연결하지 못했습니다. 네트워크 상태를 확인하세요.',
+    'language-not-supported':'이 음성 인식에서는 한국어를 사용할 수 없습니다.',
+    aborted:'음성 인식을 중지했습니다.'
+  };
+  let current=null;
+  const active=s=>s===current && dialog.open;
+  const append=(before,extra)=>before+(!before || !extra || /[\s#]$/u.test(before)?'':' ')+extra;
+  function status(text,kind='') {
+    state.textContent=text;
+    state.dataset.state=kind;
+  }
+  function update(s) {
+    const text=preview.value.trim(),length=append(s.prefix,text).length;
+    const over=length>s.limit,live=!!s.recognizer;
+    preview.readOnly=live;
+    preview.setAttribute('aria-invalid',String(over));
+    $('voice-count').textContent=over?(length-s.limit)+'자 초과':length+' / '+s.limit;
+    $('voice-count').classList.toggle('urgent-input',over);
+    const risk=safetyMentions(text).length>0,urgent=!!urgentSigns(text);
+    preview.classList.toggle('urgent-input',risk || urgent || text.search(urgentWords)>=0);
+    $('voice-danger').hidden=!(risk || urgent);
+    $('voice-support').hidden=!risk;
+    apply.disabled=live || !text || over;
+    start.hidden=s.mode==='manual';
+    start.disabled=!!s.checking || !!s.stopping || (!live && over);
+    start.classList.toggle('listening',live);
+    start.querySelector('use').setAttribute('href',live?'#stop-voice':'#microphone');
+    start.querySelector('span').textContent=live?'말하기 마침':text?'이어서 말하기':'말하기 시작';
+    pack.disabled=live || !!s.checking;
+  }
+  function mode(s,value,message='') {
+    s.mode=value;
+    s.checking=false;
+    const local=value==='local',manual=value==='manual';
+    pack.hidden=!s.usePack || local || manual;
+    pack.textContent=s.usePack==='downloading'?'설치 확인':'한국어 팩 설치';
+    $('voice-method').textContent=local?'기기 내 음성 인식 · 한국어':manual?'직접 입력':'브라우저 음성 인식 · 한국어';
+    $('voice-privacy').textContent=local?'이 기기에서 음성을 인식합니다. Yacktail은 음성을 녹음해 보관하지 않습니다.':
+      manual?'기기 키보드의 받아쓰기 기능을 이용하거나 아래에 직접 입력할 수 있습니다.':
+      '말하기를 시작하면 음성이 브라우저 제공사 서버로 전송될 수 있습니다. 이름이나 연락처는 말하지 마세요.'+
+      (pack.hidden?'':' 기기에서만 인식하려면 한국어 팩을 설치하세요.');
+    status(message || '시작을 누른 뒤 말씀하세요.',message?'notice':'');
+    update(s);
+  }
+  async function detect(s,install=false) {
+    const {Speech}=s;
+    if (window.isSecureContext===false) return mode(s,'manual','마이크는 보안 연결(HTTPS)에서 열어 주세요.');
+    if (!Speech) return mode(s,'manual','이 브라우저에서는 음성 인식을 지원하지 않습니다.');
+    if (!Speech.available) return mode(s,'browser');
+    s.checking=true;
+    status(install?'한국어 음성 팩을 설치하는 중입니다.':'기기 내 한국어 지원 여부를 확인하고 있습니다.');
+    update(s);
+    let result,timer;
+    try {
+      if (install && !await Speech.install(language)) throw Error('install');
+      result=await Promise.race([Speech.available(language),new Promise(resolve=>{
+        timer=setTimeout(()=>resolve('unavailable'),4000);
+      })]);
+    } catch {
+      result='unavailable';
+    } finally { clearTimeout(timer); }
+    if (!active(s)) return;
+    if (result==='available') return mode(s,'local');
+    s.usePack=Speech.install && ['downloadable','downloading'].includes(result)?result:'';
+    // No microphone is opened by a probe or a language-pack installation.
+    mode(s,'browser',install?'한국어 팩을 설치하지 못했습니다. 아직 마이크는 켜지지 않았습니다.':
+      result==='downloading'?'한국어 팩을 내려받고 있습니다.':'');
+  }
+  function detach(s,abort) {
+    clearTimeout(s.timer);
+    const rec=s.recognizer;
+    s.recognizer=null;
+    s.stopping=false;
+    if (!rec) return;
+    rec.onstart=rec.onresult=rec.onend=rec.onerror=rec.onnomatch=null;
+    if (abort) try {rec.abort();} catch {}
+  }
+  function finish(s,problem='') {
+    detach(s,!!problem);
+    if (!active(s)) return;
+    const empty=preview.value===s.before;
+    status(problem || (empty?errors['no-speech']:s.final?'인식한 내용을 확인하세요.':'인식이 끝나기 전에 멈췄습니다. 내용을 확인하세요.'),
+      problem || empty?'notice':'');
+    update(s);
+  }
+  function stop(s) {
+    if (!s.recognizer || s.stopping) return;
+    s.stopping=true;
+    clearTimeout(s.timer);
+    status('마지막 말을 확인하고 있습니다.');
+    update(s);
+    s.timer=setTimeout(()=>finish(s,'음성 인식을 마쳤습니다. 입력할 내용을 확인하세요.'),4000);
+    try {s.recognizer.stop();} catch {finish(s,errors.aborted);}
+  }
+  function begin(s) {
+    if (s.checking || s.mode==='manual') return;
+    if (s.recognizer) return stop(s);
+    speechReader.stop();
+    s.before=preview.value;
+    s.final=false;
+    try {
+      const rec=new s.Speech();
+      s.recognizer=rec;
+      const owns=()=>active(s) && rec===s.recognizer;
+      rec.lang='ko-KR';
+      rec.continuous=false;
+      rec.interimResults=true;
+      rec.maxAlternatives=1;
+      if (s.mode==='local') {
+        if (!('processLocally' in rec)) throw Error('local');
+        rec.processLocally=true;
+        if (rec.processLocally!==true) throw Error('local');
+      }
+      rec.onstart=()=>{
+        if (!owns() || s.stopping) return;
+        clearTimeout(s.timer);
+        s.timer=setTimeout(()=>stop(s),45000);
+        status('듣고 있어요. 한 문장씩 말해 주세요.','live');
+      };
+      rec.onresult=e=>{
+        if (!owns()) return;
+        // The API returns a new snapshot, including replacements for earlier
+        // interim results. Do not append an interim dose a second time.
+        const results=Array.from(e.results);
+        const text=results.map(r=>r[0]?.transcript?.trim()).filter(Boolean).join(' ');
+        s.final=results.length>0 && results.every(r=>r.isFinal);
+        preview.value=text?append(s.before,text):s.before;
+        update(s);
+      };
+      rec.onerror=e=>{
+        if (owns()) finish(s,errors[e.error] || '음성 인식에 실패했습니다. 다시 시도하거나 직접 적어 주세요.');
+      };
+      rec.onnomatch=()=>{if (owns()) finish(s,errors['no-speech']);};
+      rec.onend=()=>{if (owns()) finish(s);};
+      status('마이크를 준비하고 있습니다. 권한 요청이 뜨면 확인하세요.','live');
+      update(s);
+      s.timer=setTimeout(()=>finish(s,'마이크를 시작하지 못했습니다. 권한을 확인하세요.'),20000);
+      rec.start();
+    } catch (e) {
+      finish(s,e.name==='NotAllowedError'?errors['not-allowed']:s.mode==='local'?
+        '기기 내 음성 인식을 시작하지 못했습니다. 한국어 음성 팩을 확인하세요.':
+        '음성 인식을 시작하지 못했습니다. 마이크 권한을 확인하세요.');
+    }
+  }
+  function discard() {
+    const s=current;
+    current=null;
+    if (s) detach(s,true);
+    preview.value='';
+    $('voice-danger').hidden=true;
+    if (dialog.open) dialog.close();
+  }
+  document.addEventListener('click',event=>{
+    const button=event.target.closest('[data-voice]');
+    if (!button || current || button.disabled) return;
+    const name=button.dataset.voice;
+    const target=name==='outcome'?button.closest('fieldset').querySelector('[name=outcome]'):$(name);
+    if (!target || !Object.hasOwn(fields,name) || target.disabled || target.readOnly) return;
+    closePopup();
+    speechReader.stop();
+    const original=target.value;
+    const replace=target===heard && generatedLine && original===generatedLine;
+    const s={target,original,prefix:replace?'':original,limit:target.maxLength,
+      Speech:window.SpeechRecognition || window.webkitSpeechRecognition};
+    current=s;
+    $('voice-field').textContent=fields[name];
+    $('voice-insert').textContent=replace?'앱이 만든 예시 질문을 바꿉니다.':
+      original?'기존 내용 뒤에 붙입니다.':'확인한 내용만 입력칸으로 옮깁니다.';
+    apply.textContent=replace?'질문 바꾸기':original?'추가하기':'입력하기';
+    preview.value='';
+    $('voice-method').textContent='한국어 음성 인식';
+    $('voice-privacy').textContent='말하기를 시작하기 전에는 마이크가 켜지지 않습니다.';
+    pack.hidden=true;
+    dialog.showModal();
+    detect(s);
+  });
+  pack.onclick=()=>{if (current) detect(current,current.usePack==='downloadable');};
+  start.onclick=()=>{if (current) begin(current);};
+  preview.oninput=()=>{if (current) update(current);};
+  apply.onclick=()=>{
+    const s=current;
+    if (!s || s.recognizer || apply.disabled) return;
+    const {target}=s;
+    if (!target.isConnected || target.value!==s.original || target.disabled || target.readOnly)
+      return status('기존 내용이 바뀌었습니다. 창을 닫고 입력칸을 다시 확인하세요.','notice');
+    const value=append(s.prefix,preview.value.trim().replace(/[\r\n]+/gu,' '));
+    if (value.length>s.limit) return;
+    discard();
+    target.value=value;
+    target.focus({preventScroll:true});
+    target.setSelectionRange(value.length,value.length);
+    target.dispatchEvent(new Event('input',{bubbles:true}));
+    target.scrollIntoView({block:'nearest'});
+  };
+  $('voice-close').onclick=$('voice-cancel').onclick=discard;
+  dialog.addEventListener('cancel',event=>{event.preventDefault();discard();});
+  dialog.addEventListener('close',()=>{if (!dialog.open) discard();});
+  dialog.addEventListener('click',e=>{
+    if (e.target===dialog) discard();
+    else if (e.target.closest('a[href^="tel:"]') && current?.recognizer) finish(current,errors.aborted);
+  });
+  document.addEventListener('visibilitychange',()=>{
+    if (document.hidden && current?.recognizer) finish(current,errors.aborted);
+  });
+  window.addEventListener('pagehide',discard);
+})();
 
 })();
 </script>

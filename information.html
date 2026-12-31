@@ -872,10 +872,108 @@ textarea{resize:vertical}
 .study .subtext a .i{margin-left:4px;vertical-align:-.12em;width:1em;height:1em}
 strong.urgent-term,.prose strong.urgent-term,.urgent-input,.urgent-tag b,.urgent-tag:not([aria-pressed=true]){color:var(--danger)}
 
+/* Direct microphone affordances and a separate, disposable recognition draft. */
+.voice-key,#interview .voice-key,#medicine-search .voice-key{display:inline-flex;align-items:center;justify-content:center;
+  flex:none;gap:4px;min-width:38px;min-height:38px;padding:0 8px;margin:0;background:var(--blue-bg);color:var(--blue);
+  border-radius:10px;font-size:13px;font-weight:670;text-decoration:none;white-space:nowrap}
+.voice-key .i{width:19px;height:19px;stroke-width:2}
+.voice-key:hover,#interview .voice-key:hover,#medicine-search .voice-key:hover{color:var(--on);background:var(--blue)}
+#query-form .voice-key{min-height:40px;min-width:40px}
+#query-form .voice-key .i{width:21px;height:21px}
+#medicine-search .voice-key{min-height:41px}
+.writing-tools{flex-wrap:wrap;gap:5px}
+#network-state{min-width:0}
+.record-actions{display:flex;justify-content:space-between;gap:10px;align-items:center;margin-top:8px}
+#voice-dialog{width:min(474px,calc(100% - 22px));max-height:min(92dvh,770px);border-radius:18px;background:var(--sheet)}
+#voice-dialog .dialog-head{gap:9px;justify-content:flex-start;padding:12px 16px 12px 21px;flex:none}
+#voice-title{font-size:19px;display:flex;align-items:center;gap:7px;line-height:1.4;white-space:nowrap}
+#voice-title .i{color:var(--blue);stroke-width:2.25;width:20px}
+#voice-field{font-weight:660;font-size:12px;line-height:1.35;border-radius:7px;padding:4px 7px;background:var(--blue-bg);color:var(--blue)}
+#voice-close{margin-left:auto}
+.voice-body{padding:16px 21px 20px;overflow-y:auto;overscroll-behavior:contain;font-size:14px;line-height:1.55}
+.voice-mode{padding:11px 14px;background:var(--hover);border-radius:12px}
+.voice-mode>div,.voice-caption,.voice-listen,.voice-actions,.speech-controls{display:flex;align-items:center;justify-content:space-between;gap:6px 12px;flex-wrap:wrap}
+.voice-mode b{font-size:14px}
+#voice-pack{color:var(--blue);font-weight:700;min-height:32px;text-decoration:underline;text-underline-offset:3px}
+#voice-privacy,#voice-count,#voice-hint{font-size:13px;color:var(--pencil);line-height:1.55}
+#voice-privacy{margin-top:3px}
+.voice-listen{padding:14px 0 16px;gap:8px}
+#voice-state{flex:1 1 125px;font-weight:570;line-height:1.45}
+#voice-state[data-state=notice]{color:var(--caution)}
+#voice-state[data-state=live]{color:var(--danger);font-weight:740}
+#voice-state[data-state=live]::before{content:'';display:inline-block;border-radius:50%;margin:0 7px 1px 0;width:9px;height:9px;background:currentColor}
+#voice-start,#speech-play,#speech-stop{border-radius:10px;min-height:42px;padding:7px 14px;gap:6px;font-size:14px;font-weight:680;
+  background:var(--blue);color:var(--on);white-space:nowrap}
+#voice-start.listening{background:var(--alert-bg);color:var(--danger)}
+#voice-start .i,#speech-play .i,#speech-stop .i{width:18px;height:18px}
+.voice-body button:disabled,#speech-reader button:disabled{background:var(--hover);color:var(--pencil)}
+.voice-caption label{font-weight:700}
+#voice-count{font-variant-numeric:tabular-nums}
+#voice-count.urgent-input{color:var(--danger)}
+#voice-text{margin:6px 0 7px;min-height:90px;max-height:35dvh;background:var(--field);font-size:16px;resize:vertical}
+#voice-text[aria-invalid=true]{border-color:var(--danger)}
+#voice-text.urgent-input{color:var(--danger);font-weight:780}
+#voice-text[readonly]{background:var(--hover)}
+#voice-danger{background:var(--alert-bg);color:var(--danger);font-weight:760;padding:9px 12px;border-radius:8px;margin:9px 0}
+#voice-danger a{text-decoration:underline}
+.voice-actions{justify-content:flex-end;gap:9px;margin-top:17px}
+#voice-cancel,#voice-apply{font-weight:670;font-size:15px;min-height:43px;padding:0 18px;border-radius:10px}
+#voice-cancel{color:var(--pencil)}
+#voice-cancel:hover,#speech-back:hover{background:var(--hover)}
+#speech-reader{max-width:900px;margin:16px auto 0;padding:10px 13px;background:var(--sheet);border:1px solid var(--line);
+  border-radius:15px;box-shadow:0 2px 0 var(--shadow)}
+#speech-reader.speaking{position:sticky;top:6px;z-index:4;border-color:var(--blue)}
+.speech-controls{justify-content:flex-start;gap:7px}
+#speech-play{min-height:39px;background:var(--ink);color:var(--on)}
+#speech-stop{min-height:39px;color:var(--danger);background:var(--alert-bg);padding-inline:9px}
+#speech-reader select{width:auto;max-width:100%;border:1px solid var(--line);background:var(--field);border-radius:9px;min-height:39px;padding:4px 8px;font-weight:570;font-size:14px;cursor:pointer}
+#speech-reader #speech-part{flex:1 1 135px;min-width:0}
+#speech-status:empty{display:none}
+#speech-status{font-weight:560;color:var(--pencil);font-size:13px;padding:7px 3px 0}
+#speech-consent{margin-top:10px;font-size:14px;line-height:1.55;background:var(--hover);border-radius:10px;padding:12px 16px;text-align:right}
+#speech-consent p{text-align:left;margin-bottom:10px}
+#speech-consent button{min-height:38px;font-weight:660;padding:6px 11px;border-radius:8px}
+#speech-confirm{background:var(--ink);color:var(--on)}
+@media(max-width:520px){
+  #speech-reader{padding:9px 10px}
+  .speech-controls{gap:6px}
+  #speech-play{padding:6px 10px}
+  #speech-reader #speech-part{flex-basis:110px;font-size:13px;padding-inline:5px}
+  #speech-reader #speech-rate{font-size:13px;padding-inline:5px}
+  #speech-reader.speaking #speech-part{order:4;flex-basis:100%}
+  #speech-reader.speaking #speech-rate{margin-left:auto}
+  .voice-key,#interview .voice-key,#medicine-search .voice-key{min-height:36px;min-width:36px}
+}
+@media(max-width:420px){
+  .search-box>.i,.writing-tools:has(#sentence-clear:not([hidden])) .voice-key span{display:none}
+  #query-form{gap:6px}
+  #query-form #erase{margin-inline:-4px}
+  #query-form .voice-key{min-width:36px;min-height:38px}
+  #voice-dialog .dialog-head{padding:9px 10px 9px 15px;gap:6px}
+  #voice-title{font-size:17px;gap:4px}
+  .voice-body{padding:12px 14px 15px}
+  #voice-start{padding-inline:11px}
+  #medicine-search{flex-wrap:wrap}
+  #medicine-search input{flex:1 1 98px}
+}
+@media(max-width:370px){
+  #speech-reader #speech-part{order:4;flex-basis:100%}
+  #speech-rate{margin-left:auto}
+  #voice-title .i{display:none}
+  .voice-listen{flex-direction:column;align-items:stretch}
+  #voice-state{flex:auto}
+}
+@media print{#speech-reader,.voice-key,#voice-dialog{display:none!important}}
+
 .guide{max-width:810px;margin:auto}.guide h1{font-size:28px}.guide article{margin-top:0}.guide li{margin-top:6px}.guide h2{margin-top:1.6em;font-size:20px}
 </style></head><body class="guide">
 <svg xmlns="http://www.w3.org/2000/svg" aria-hidden="true" style="display:none">
   <symbol id="search-icon" viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="7.5"/><path d="m16 16 5.5 5.5"/></symbol>
+  <symbol id="microphone" viewBox="0 0 24 24"><rect x="8.5" y="2" width="7" height="12" rx="3.5"/><path d="M5 10.5a7 7 0 0 0 14 0M12 17.5V22m-3.5 0h7"/></symbol>
+  <symbol id="stop-voice" viewBox="0 0 24 24"><rect x="5" y="5" width="14" height="14" rx="2" fill="currentColor" stroke="none"/></symbol>
+  <symbol id="speaker" viewBox="0 0 24 24"><path d="M3 9h4l5-4v14l-5-4H3zM15.5 8.5a5 5 0 0 1 0 7M18.5 5.5a9 9 0 0 1 0 13"/></symbol>
+  <symbol id="pause-voice" viewBox="0 0 24 24"><path d="M8 5v14M16 5v14" stroke-width="3.7"/></symbol>
+  <symbol id="play-voice" viewBox="0 0 24 24"><path d="M7 4v16l12-8z" fill="currentColor"/></symbol>
   <symbol id="help" viewBox="0 0 24 24"><path d="M7.6 8a4.4 4.4 0 1 1 7 3.6Q12 13 12 15.2"/><circle fill="currentColor" stroke="none" cx="12" cy="19.6" r="1.45"/></symbol>
   <symbol id="download" viewBox="0 0 24 24"><path d="M4 15v4q0 1 1 1h14q1 0 1-1v-4M12 3v12m-5-5 5 5 5-5"/></symbol>
   <symbol id="auto" viewBox="0 0 24 24"><rect x="2" y="3" width="20" height="14" rx="2.5"/><path d="M12 17v4m-4 0h8"/></symbol>
@@ -909,7 +1007,7 @@ strong.urgent-term,.prose strong.urgent-term,.urgent-input,.urgent-tag b,.urgent
   <path d="M35 1.8q.5 6 5.2 6.7Q35.6 9 35 15q-.8-5.9-5.4-6.5Q34 7.7 35 1.8Z" fill="currentColor" stroke-width="1.6"/>
   <path d="M30 29.8v8m-4-4h8" stroke-width="2.6"/>
 </svg>
-Yacktail<small>v0.1.7</small></a><div class="themes" role="radiogroup" aria-label="화면 테마"><button type="button" role="radio" data-theme-choice="system" aria-label="시스템 설정 따름" title="시스템 설정 따름" aria-checked="false"><svg class="i" aria-hidden="true"><use href="#auto"/></svg></button><button type="button" role="radio" data-theme-choice="light" aria-label="밝게" title="밝게" aria-checked="false"><svg class="i" aria-hidden="true"><use href="#light"/></svg></button><button type="button" role="radio" data-theme-choice="dark" aria-label="어둡게" title="어둡게" aria-checked="false"><svg class="i" aria-hidden="true"><use href="#dark"/></svg></button></div></header>
+Yacktail<small>v0.1.8</small></a><div class="themes" role="radiogroup" aria-label="화면 테마"><button type="button" role="radio" data-theme-choice="system" aria-label="시스템 설정 따름" title="시스템 설정 따름" aria-checked="false"><svg class="i" aria-hidden="true"><use href="#auto"/></svg></button><button type="button" role="radio" data-theme-choice="light" aria-label="밝게" title="밝게" aria-checked="false"><svg class="i" aria-hidden="true"><use href="#light"/></svg></button><button type="button" role="radio" data-theme-choice="dark" aria-label="어둡게" title="어둡게" aria-checked="false"><svg class="i" aria-hidden="true"><use href="#dark"/></svg></button></div></header>
 <main><article class="paper prose">
 <h1>약물과 증상 살펴보기</h1>
 <p><strong class="usage-label">교육용, 참고용, 부작용 확인 및 <a href="#usage-info" aria-haspopup="dialog" aria-controls="usage-info" title="복약 설명과 복약 지도의 차이 보기">복약 설명</a>용</strong> 개인별 복약 지도는 제공하지 않습니다.</p>
@@ -930,6 +1028,10 @@ Yacktail<small>v0.1.7</small></a><div class="themes" role="radiogroup" aria-labe
 <p><b>문장 입력기</b>에 ‘두 시간 전 렉사프로 한 알을 먹었는데 자꾸 눈이 감겨요’처럼 적어 보세요. 약물과 증상 후보, 복용 표현과 시점을 한 번에 확인할 수 있습니다. 기본 모델 두 개는 약 31 MB이고 답변을 자세히 읽는 추가 모델은 약 27 MB입니다. 입력 문장은 서버로 보내지 않습니다.</p>
 <p>‘문맥 추정’은 문장에서 짐작한 검색 주제입니다. 과거 경험, 부정 표현, 다른 사람 이야기는 잘못 구분할 수 있습니다. 체크된 항목과 복용 기록을 검토한 뒤 <b>분석하기</b>를 누르세요. 새 문장으로 분석하면 이전 분석과 기록이 교체됩니다.</p>
 <p>‘에이스’처럼 간식과 약 이름이 겹치면 제품을 직접 확인하기 전까지 약에서 제외합니다. ‘이지엔6’의 6은 제품명에 들어가는 숫자입니다. ‘이지엔 6캅셀’처럼 수량으로도 읽힐 때는 두 가지를 나누어 확인합니다. 포장에 적힌 한 단위의 함량과 실제 복용량은 다릅니다.</p>
+<h2>말로 입력하고 답변 듣기</h2>
+<p>태그·문장 입력기, 진료 질문, 내 답변, 의약품 검색, 관찰한 변화에서 마이크를 누르세요. 인식 방식과 전송 안내를 확인하고 <b>말하기 시작</b>을 누릅니다. <b>말하기 마침</b>을 누르거나 한 문장이 끝나면 내용을 고칠 수 있습니다. 약 이름·함량·시각·수량을 확인한 뒤 <b>입력하기</b>를 누르세요. 기존 내용에는 말을 덧붙이며, 앱이 만든 예시 질문은 새 질문으로 바꿀 수 있습니다.</p>
+<p><b>답변 듣기</b>에서 읽을 부분과 속도를 고르세요. 읽는 중에는 일시정지하거나 중지할 수 있습니다. 직접 적은 문장, 진료 메모와 관찰 기록은 읽지 않습니다. 숫자와 약 이름은 화면에서도 확인하세요. 공공장소에서는 이어폰 사용을 권합니다.</p>
+<p>음성 입력과 음성 합성(TTS)은 기기와 브라우저의 한국어 지원 여부에 따라 달라집니다. 기기 내 인식이 가능하면 우선 사용합니다. 일부 브라우저에는 <b>한국어 팩 설치</b>가 표시됩니다. 브라우저의 온라인 인식을 시작하면 음성이, 온라인 읽어주기에 동의하면 약 이름과 증상 등이 포함된 설명이 제공사에 전송될 수 있습니다. 외부 전송을 원치 않으면 해당 기능을 시작하지 마세요. Yacktail은 녹음 파일을 만들거나 저장하지 않습니다.</p>
 <h2>진료 질문과 내 답변</h2>
 <p>첫 문장 다음에 의사에게 실제로 들은 질문을 적거나 <b>질문 만들기</b>를 누르세요. 첫 문장을 바탕으로 698개 기본 문항 중 관련된 내용을 골라 Posty 구문 생성기로 예시를 만듭니다. <b>다른 질문</b>과 <b>이전 질문</b>으로 살펴볼 수 있습니다. 응급 안내가 필요하거나 문맥이 부족하면 질문을 생략할 수 있습니다.</p>
 <p>“글씨를 쓸 때 왼손이 떨려요”라고 적으면 글씨를 쓰기 시작할 때부터 떨리는지 묻습니다. “10분쯤 쓰면 떨리기 시작해요”라고 답하면 쓰기를 멈춘 뒤에도 떨리는지 물어봅니다. <b>다른 추가 질문</b>을 눌러도 직접 입력한 대화는 그대로이고, 진료 메모에 표시되는 예시만 바뀝니다.</p>
