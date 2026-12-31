@@ -1,14 +1,14 @@
 {
-  "version": "0.1.9",
-  "release": "fec7b1e931dbaeff",
+  "version": "0.1.10",
+  "release": "023f655e95740064",
   "files": {
     "context.bin": "cef8425e380404f5e2d15698e9ed17599d47663db5e3a703c04d9a1ce4743ee9",
     "sequence.bin": "380c6f884899dfafb8c8bf6661e0c04b906809fa8b59d33b7030f88313aa3d00",
     "semantic.bin": "562c083a67ca749860038b570b2c6d1a2efcb36f84b3e1146ec0ee65f7a5afce",
     "E5-MIT.txt": "854f5ba9b89cdc595e8c88103d2797b2983bb42af328fa5c4c768099f93679f9",
-    "index.html": "d03e49ec555c9fbd903216a1446a087201f5b675ca4459acd5e928b80c676714",
-    "yacktail.html": "58dacbbf51959a5253bdf34d618a0d91917fd6828e5f814a1d077408a17ff431",
-    "information.html": "b6b54afabd72dd2d6619facfbf2ef153c8d38ae8cf809b1b3d98d9692b73887f",
+    "index.html": "3cfe735d69cff727dfaeaa5e9dc860d236e12d9f31715603b30953cf6f8bcc44",
+    "yacktail.html": "6f5868a45e8881bbb941aa7b45ab6d1f207a57b02ea5c8223e3cb38de7f29970",
+    "information.html": "71bdcd51cf3e4a5ab692fa228cb88b14a7930009134d5e5eb5f379208d87c1ff",
     "manifest.webmanifest": "d020b26f7167540f5821e9fdeeac1c64fe86ce48cbfe2511b926a7cbf1e5cbde",
     "pwa.js": "21f382fb39a592c270279b2d9375e2324c57baae7c116446c22c3816ad64fb9b",
     "offline.html": "4ad34ce92076d2562f4bc0bf15d4da83fc6e4c751cecc1b5c26ee7de901feaa6",
@@ -16,6 +16,15 @@
     "apple-touch-icon.png": "605894773e9414fb16d82073e2616f82af7766da85414dc61ffeac9d0dc89b7d",
     "pwa-icon-192.png": "36954f5cb338e2bada35469e691de10135076a695a4c699198f12c5a8e49831a",
     "pwa-icon-512.png": "5e8e3fa30db0e700fcb7bd4c1284ae31cc4c30b16205d8a8b72c04def8d250a8",
-    "pwa-icon-maskable.png": "1a27473ee374c7360c63dacbcba51fdf0529501f2bbd6df902bc129900e49260"
+    "pwa-icon-maskable.png": "1a27473ee374c7360c63dacbcba51fdf0529501f2bbd6df902bc129900e49260",
+    "voice-core.js": "04fe6a6d5d98875e679ac82369fb89cc10f32285b60996bc7aa2363eb894dddc",
+    "voice-core.wasm": "3d3bbeb0d01adedf42cbaa008e885119f7c6d7eb2f140234a81229035c51014c",
+    "voice-samples.bin": "649c2484dcaf75f70dcc31374ae828a78fbceef0ed1f725b6bde8b30cb08932a",
+    "voice-parallel.wasm": "e7e767fa0441b69befd7552d75a590f3c8ed7abeedf2d0a4638d3c7f239c9fc9",
+    "voice-parallel.js": "f5c5800d71f124020f085eb340e97689b623dace0214ab6aff1ef31da27bc6eb",
+    "voice-compute.js": "257062c3b6539cdf8f3ccb8eeb41879f15f231a464d9ae157efd4a32c27e0061",
+    "voice-protocol.js": "2461f33fc7711854698196e8477a3de0c4b31360d56b6f52aeb5cc7eb306dc53",
+    "voice-NOTICES.txt": "3fe2404bd1e3169171f37f23675fa839bd54ac62f8204720c8cf936d72683165",
+    "voice-worker.js": "1e8f55bc76dfea4e632de3f085f578f973d9d5eb8bfb87b5d695e578ba509724"
   }
 }

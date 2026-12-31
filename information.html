@@ -106,7 +106,7 @@ input::placeholder{opacity:1;color:var(--pencil)}
 .usage-label{display:block;margin-bottom:2px;color:var(--ink);font-weight:640}
 .usage-label a{white-space:nowrap;color:var(--blue);text-decoration:underline;text-underline-offset:3px}
 .usage-label a:hover{color:var(--focus);text-decoration-thickness:2px}
-#results:not([hidden]) + .notice #usage{display:none}
+#role-panel[data-audience=patient]:has(#results:not([hidden])) + .notice #usage{display:none}
 .sources{margin-left:auto;white-space:nowrap;font-weight:580}
 .foot{padding-top:18px;font-size:13px;color:var(--pencil);gap:10px}
 .foot span{gap:6px}
@@ -965,9 +965,475 @@ strong.urgent-term,.prose strong.urgent-term,.urgent-input,.urgent-tag b,.urgent
 }
 @media print{#speech-reader,.voice-key,#voice-dialog{display:none!important}}
 
+/* A separate reading draft never changes the patient's source. */
+#clinic-open{color:var(--blue);background:var(--hover);font-size:13px}
+#clinic-open:hover,#speech-settings:hover{background:var(--blue-bg);color:var(--blue)}
+#speech-settings{min-height:38px;color:var(--blue);font-size:13px;font-weight:670;white-space:nowrap;padding:4px 9px;border-radius:9px;background:var(--hover)}
+#reading-dialog{width:min(550px,calc(100% - 22px));max-height:min(94dvh,855px);background:var(--sheet);border-radius:18px}
+#reading-dialog .dialog-head{flex:none;padding:12px 14px 12px 22px}
+#reading-heading{font-size:20px}
+.reading-body{padding:15px 22px;overflow-y:auto;overscroll-behavior:contain;font-size:14px;line-height:1.5}
+.reading-row,.pack-listen,.pack-options{display:flex;align-items:center;gap:6px 10px;flex-wrap:wrap}
+#clinic-draft .reading-row:first-child{justify-content:space-between}
+#clinic-draft label{font-weight:730;color:var(--blue);font-size:15px}
+#reading-dialog select{border:1px solid var(--line);min-height:39px;max-width:100%;min-width:0;padding:5px 22px 5px 9px;color:var(--ink);border-radius:9px;background-color:var(--field);font-size:14px;font-weight:560}
+#clinic-script{resize:vertical;background:var(--field);min-height:82px;max-height:40dvh;line-height:1.55;font-size:16px;margin:7px 0 3px;padding:10px 12px;border:1px solid var(--line);border-radius:11px}
+#clinic-draft button{min-height:32px;color:var(--blue);font-size:13px;line-height:1.5;font-weight:670;text-underline-offset:3px;text-decoration:underline}
+#clinic-alert{color:var(--danger);background:var(--alert-bg);font-weight:770;font-size:14px;border-radius:10px;padding:9px 12px;margin-top:8px}
+#clinic-alert a{font-size:16px;color:inherit;text-decoration:underline}
+#clinic-note,#reading-intro,#reading-why,#reading-caution,#reading-pack p,.reading-transcript p{color:var(--pencil);font-size:13px;line-height:1.55;overflow-wrap:anywhere}
+#reading-why{margin:9px 0 8px}
+#reading-caution{margin-top:10px}
+#reading-intro{font-size:14px}
+#reading-intro label{display:block;margin:12px 0 4px;font-size:13px;color:var(--ink);font-weight:680}
+#reading-demo{width:100%}
+#reading-example{margin-top:8px;color:var(--ink);line-height:1.6}
+.reading-choices{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px 12px;margin-top:14px}
+.reading-choices label{display:grid;gap:4px;min-width:0;font-size:13px;font-weight:680}
+.reading-choices select{width:100%;text-overflow:ellipsis}
+.reading-wide{grid-column:1/-1}
+.reading-choices:has(#reading-age-label[hidden]) label:nth-child(3){grid-column:1/-1}
+#reading-dialog summary{cursor:pointer;color:var(--blue);font-weight:670;font-size:14px;line-height:1.5;padding:8px 0}
+#reading-dialog .reading-transcript p{margin-bottom:10px;color:var(--ink);font-size:15px;line-height:1.65}
+#reading-pack{padding:2px 13px;border-radius:11px;background:var(--hover);margin-top:5px}
+#pack-label{font-weight:610;font-size:12px;float:right;color:var(--green)}
+#reading-pack p{margin:4px 0 9px}
+.pack-listen{margin:9px 0}
+.pack-listen select{flex:auto}
+.pack-listen button,.pack-options button,.reading-foot button{min-height:38px;padding:6px 12px;font-size:14px;font-weight:670;line-height:1.5;border-radius:9px;color:var(--blue);background:var(--blue-bg)}
+.pack-options{margin-bottom:12px}
+.pack-options a{display:inline-flex;align-items:center;min-height:32px;color:var(--blue);font-size:13px;text-decoration:underline;text-underline-offset:3px}
+.pack-options #pack-get,#reading-play{background:var(--ink);color:var(--on)}
+#reading-stop,#pack-delete{background:var(--alert-bg);color:var(--danger)}
+#pack-progress{width:100%;accent-color:var(--blue);height:10px}
+#pack-detail:empty,#reading-state:empty{display:none}
+.reading-foot{flex:none;border-top:1px solid var(--faint);padding:12px 22px 14px}
+.reading-foot button{min-height:42px}
+#reading-play .i{width:18px;height:18px}
+#reading-state{color:var(--blue);font-weight:630;font-size:13px;line-height:1.55;margin:0 0 8px}
+#reading-done{margin-left:auto}
+#reading-dialog button:disabled{background:var(--hover);color:var(--pencil)}
+@media(max-width:570px){
+  #speech-reader #speech-part,#speech-reader.speaking #speech-part{order:5;flex-basis:100%}
+  #speech-reader #speech-rate{margin-left:auto}
+  #speech-reader #speech-settings{padding-inline:7px}
+  .reading-body{padding:12px 15px}
+  #reading-dialog .dialog-head{padding:8px 10px 8px 15px}
+  #reading-heading{font-size:18px}
+  .reading-foot{padding:10px 15px}
+  .reading-choices{column-gap:8px}
+  #reading-dialog select{font-size:13px;padding-left:6px;padding-right:16px}
+  .reading-row,.pack-options{gap:5px 10px}
+  .writing-tools #network-state{flex:1 0 100%;min-height:16px}
+  #clinic-open{margin-right:auto}
+}
+@media(max-width:380px){
+  .reading-foot button{font-size:13px;padding:5px 9px}
+  .reading-row{column-gap:6px}
+  #speech-reader.speaking #speech-settings{display:none}
+  #speech-reader.speaking .speech-controls{gap:4px}
+  #reading-dialog select{padding-right:5px}
+}
+@media print{#reading-dialog{display:none!important}}
+
+/* One case, four views. The compact toolbar is still four separate targets
+   on a phone. In a review the common editor can be reopened in place. */
+#role-tabs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));border-bottom:1px solid var(--line);gap:4px;margin-bottom:18px}
+#role-tabs button{position:relative;min-width:0;min-height:48px;font-size:16px;font-weight:650;gap:8px;padding:8px 5px;color:var(--pencil);border-radius:10px 10px 0 0}
+#role-tabs button:hover{background:var(--hover);color:var(--ink)}
+#role-tabs button:is([aria-selected=true],[aria-pressed=true]){color:var(--blue);background:var(--sheet);font-weight:780}
+#role-tabs button:is([aria-selected=true],[aria-pressed=true]):after{content:"";position:absolute;left:0;bottom:-1px;width:100%;height:3px;background:currentColor}
+#role-tabs .i{width:21px;height:21px}
+#role-head,#role-content{background:var(--sheet);border:1px solid var(--line)}
+#role-head{border-radius:17px;display:flex;justify-content:space-between;align-items:center;gap:6px 16px;flex-wrap:wrap;padding:19px 26px;margin-bottom:14px}
+.role-focus #role-head{border-radius:17px 17px 0 0;margin-bottom:0;border-bottom:0}
+.role-focus :is(#speech-reader,#care-guide,#directory,#results){display:none!important}
+.intake-title,.intake-row,#intake-paging,.review-links,.role-topics,:is(#intake-people,#patient-ages),.person-token{display:flex;gap:8px;align-items:center}
+.intake-title{gap:10px}
+.intake-title h2{font-weight:770;letter-spacing:-.045em;font-size:22px;line-height:1.35}
+#role-badge,.review-item .intake-row>span{color:var(--blue);font-size:12.5px;line-height:1.45;font-weight:680;padding:3px 8px;border-radius:6px;background:var(--blue-bg)}
+#role-help,#role-notice,.role-small,:is(#intake-people,#patient-ages)>p{color:var(--pencil);font-size:14px;line-height:1.55}
+#role-help{margin-top:5px}
+#role-content button{min-height:34px;font-size:14px;font-weight:670;margin:0;border-radius:8px}
+#role-content button.plain{color:var(--blue);padding:4px 6px}
+#role-content button:disabled{cursor:default;background:var(--faint);color:var(--pencil)}
+#role-content{border-radius:16px;margin-top:16px;overflow-wrap:anywhere;line-height:1.62;font-size:16px}
+.role-focus #role-content{border-radius:0 0 17px 17px;margin-top:0}
+:is(#intake-people,#patient-ages){flex-wrap:wrap;padding:14px 28px;background:var(--hover);gap:10px 20px;border-bottom:1px solid var(--faint)}
+:is(#intake-people,#patient-ages)>p{font-size:13px;margin-left:auto}
+.person-token{gap:6px;font-size:15px}
+.person-token+.person-token{border-left:1px solid var(--line);padding-left:20px}
+.person-token .i{width:18px;color:var(--blue)}
+.person-token>span{color:var(--pencil);font-weight:620}
+.person-token>b{font-weight:760}
+.intake-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.05fr)}
+.intake-grid>section{padding:23px 28px 25px;min-width:0}
+.intake-grid>section:not(:first-child){border-left:1px solid var(--faint)}
+.intake-row{justify-content:space-between;flex-wrap:wrap;gap:4px 8px}
+.intake-grid h2{font-size:19px;line-height:1.4;font-weight:760;letter-spacing:-.036em}
+.intake-grid h3{font-size:16px;line-height:1.48;letter-spacing:-.025em}
+#intake-lines{margin:12px 0}
+.intake-line{position:relative;padding:0 0 15px 19px;font-size:16px;white-space:pre-wrap}
+.intake-line:last-child{padding-bottom:0}
+.intake-line:not(:last-child):before{position:absolute;left:4px;top:11px;bottom:-10px;width:1px;content:"";background:var(--line)}
+.intake-line:after{position:absolute;left:0;top:7px;width:9px;height:9px;content:"";border-radius:50%;background:var(--blue)}
+.intake-line.asked:after{background:var(--sheet);border:2px solid var(--green)}
+.intake-line>b,.intake-hint>b,#carer-aside>b,.role-topics b,#intake-origin{font-size:13.5px;display:block;color:var(--blue);font-weight:710}
+.intake-line.asked>b{color:var(--green)}
+.intake-line>p{margin:3px 0 0}
+.intake-hint,#carer-aside,.role-caution{font-size:14px;padding:13px 15px;background:var(--hover);border-radius:10px;margin-top:14px}
+.intake-hint p,#carer-aside p{margin-top:3px}
+#carer-aside{background:var(--green-bg)}
+#carer-aside>b{color:var(--green)}
+#carer-aside strong{display:block;font-weight:640;font-size:13px;margin-top:7px}
+.role-topics{flex-wrap:wrap;margin-top:17px}
+.role-topics b{color:var(--pencil)}
+.role-topics span{font-size:13.5px;line-height:1.5;font-weight:670;color:var(--blue);background:var(--blue-bg);padding:3px 10px;border-radius:16px}
+#intake-paging{font-size:13px;font-variant-numeric:tabular-nums;color:var(--blue)}
+#intake-paging button{border:1px solid var(--line);width:33px;background:var(--field)}
+#intake-paging button:hover{background:var(--blue-bg)}
+#intake-paging .i,.intake-row .i,.review-item .i{width:17px;height:17px}
+#intake-prev .i{transform:rotate(180deg)}
+#intake-prompt{padding:17px 18px 19px;background:var(--blue-bg);border-radius:12px;margin:13px 0 5px}
+#intake-proposal{margin-top:6px;font-weight:670;font-size:19px;line-height:1.56;letter-spacing:-.028em}
+#intake-actions{margin:4px -4px 8px}
+#role-content :is(textarea,input[type=text]){font:inherit;letter-spacing:inherit;background:var(--field);font-size:16px;line-height:1.58;display:block;border:1px solid var(--line);border-radius:10px;resize:vertical;width:100%;padding:10px 13px;color:var(--ink)}
+#role-content textarea.urgent-input{font-weight:750;color:var(--danger)}
+#role-content :is(input,textarea)::placeholder{color:var(--pencil);opacity:1}
+#role-content label{font-size:14px;font-weight:680;margin:12px 0 5px;display:block}
+#role-content #intake-add{width:100%;min-height:43px;margin-top:13px;font-size:15px}
+#role-content #intake-add .i{width:17px}
+#role-content .carer-check{display:flex;align-items:center;gap:8px;font-weight:560;cursor:pointer}
+.carer-check input{margin:0;width:17px;height:17px;accent-color:var(--blue)}
+#role-notice{font-size:13.5px;border-top:1px solid var(--faint);padding:15px 28px}
+#intake-status:not(:empty),#carer-status:not(:empty),#intake-speech:not(:empty){color:var(--blue);font-size:14px;margin:8px 0}
+#intake-priority,#carer-warning,#intake-warning,.role-caution{padding:14px 18px;color:var(--danger);background:var(--alert-bg);border-left:4px solid var(--danger);font-size:15px;font-weight:670}
+#carer-warning,#intake-warning{margin-top:10px;border-radius:8px}
+#intake-priority strong:first-child,#carer-warning strong:first-child,#intake-warning strong:first-child{display:inline-flex;gap:6px;align-items:center}
+#role-content [role=alert] a{display:inline-block;padding-top:6px;margin-right:12px;font-weight:760;text-decoration:underline}
+#pharmacy-review{margin-top:12px;font-size:14px}
+#pharmacy-review>h3{margin:19px 0 6px}
+#pharmacy-review .role-small{margin-top:8px;font-size:13px}
+.review-item{border-top:1px solid var(--faint);padding:14px 0 10px}
+.review-item:first-child{border-top:none;padding-top:3px}
+.review-item .intake-row{margin-bottom:3px}
+.review-links{flex-wrap:wrap;gap:0 6px;margin-top:3px}
+#role-content .review-links button.plain,.review-links a{font-size:13.5px;padding:2px 0;gap:2px}
+.review-links a,.review-pair a{display:inline-flex;align-items:center;color:var(--blue);font-weight:670}
+#pharmacy-review .release-details{margin-top:6px}
+#pharmacy-review .role-caution{margin:10px 0 13px;font-size:14px}
+.review-pair{border-top:1px solid var(--line)}
+.review-pair summary{font-weight:640;font-size:15px;line-height:1.45;padding:9px 1px;cursor:pointer}
+.review-pair p{margin:0 0 8px}
+@media(max-width:760px){
+  #role-tabs button{font-size:14px;gap:5px;min-height:45px}
+  #role-head{padding:17px 19px}
+  .intake-title h2{font-size:22px}
+  :is(#intake-people,#patient-ages){padding:13px 19px;gap:7px 13px}
+  :is(#intake-people,#patient-ages)>p{flex-basis:100%;margin-left:0}
+  .person-token+.person-token{padding-left:13px}
+  .intake-grid{display:block}
+  .intake-grid>section{padding:17px 19px 20px}
+  .intake-grid>section:not(:first-child){border-top:1px solid var(--line);border-left:none}
+  #role-notice{padding:14px 19px}
+}
+@media(max-width:540px){
+  #role-tabs{grid-template-columns:repeat(4,minmax(0,1fr));gap:2px;margin-bottom:12px}
+  #role-tabs button{flex-direction:column;font-size:13px;line-height:1.25;padding:7px 1px;gap:4px}
+  #role-tabs button .i{width:19px;height:19px}
+  #role-head{padding:16px;position:relative}
+  #role-help{margin-top:8px}
+  #role-badge{font-size:11px}
+  .intake-title{gap:5px;flex-wrap:wrap}
+  .intake-title h2{font-size:20px}
+  .intake-grid h2{font-size:17px}
+  .intake-grid>section{padding:14px 16px 18px}
+  .intake-line{font-size:15px}
+  #intake-proposal{font-size:17px}
+  :is(#intake-people,#patient-ages),#role-notice{padding-inline:16px}
+}
+@media(max-width:360px){
+  #role-tabs{grid-template-columns:repeat(4,minmax(0,1fr))}
+  #role-tabs button{font-size:12px}
+  #role-content button.plain{padding-inline:1px;font-size:13px}
+  #role-content #intake-paging button{width:30px}
+  #intake-paging{gap:4px}
+  .intake-grid>section{padding-inline:12px}
+}
+@media print{#role-tabs,#role-head,#role-content{display:none!important}}
+
+
+#med-shortcut{display:flex;align-items:center;justify-content:center;gap:6px 12px;flex-wrap:wrap}
+#med-shortcut button+button{position:relative}
+#med-shortcut button+button:before{content:"";left:-7px;top:7px;position:absolute;height:15px;width:1px;background:var(--line)}
+
+#role-panel.role-focus[data-audience=pharmacist] #role-head{border-bottom:1px solid var(--line);border-radius:17px;margin-bottom:14px}
+#role-panel.role-focus[data-audience=pharmacist] #role-content{border-top-left-radius:16px;border-top-right-radius:16px;margin-top:14px}
+#role-panel[data-audience=pharmacist] :is(#role-content,#role-head){overflow:hidden}
+#intake-history:only-child,.intake-grid:not(:has(>section:not(#intake-history):not([hidden]))) #intake-history{grid-column:1/-1}
+#role-content .field-name{margin:10px 0 5px}
+#role-content .field-name label{margin:0}
+.field-name .voice-key{min-width:34px}
+#role-content .field-name .i{width:18px;height:18px}
+#role-shared-alert{background:var(--alert-bg);color:var(--danger);padding:12px 15px;border-left:4px solid currentColor;font-weight:680;font-size:15px;margin:8px 0}
+#role-shared-alert strong:first-child{display:flex;align-items:center;gap:6px}
+#carer-aside p{white-space:pre-wrap}
+#carer-aside p+p{margin-top:13px}
+#pharmacy-overview{font-size:14px}
+#pharmacy-overview h3{margin:19px 0 7px}
+#pharmacy-overview .role-caution{margin-top:16px}
+#pharmacy-overview .role-small{font-size:13px;margin-top:12px}
+#rx-home #medicines{max-width:none;margin-top:0}
+#rx-home #medicine-panel>.med-content{padding:18px 26px}
+#rx-home #medicine-panel>summary{padding-inline:26px}
+#rx-home #medicines.rx-ready :is(#medicine-panel>summary,#medicine-filter,.med-label,#medicine-empty,#medicine-paging,.med-notes,#medicine-close){display:none}
+#rx-home .med-source{margin:8px 0 0}
+#rx-home :is([data-review-combo],#medicine-report){display:none}
+#rx-shortcuts{display:flex;align-items:center;gap:7px 9px;flex-wrap:wrap;margin-top:11px;font-size:13px}
+#rx-shortcuts b{font-weight:640;color:var(--pencil);margin-right:3px}
+#rx-shortcuts button{font-size:13px;color:var(--blue);border:1px solid var(--line);border-radius:18px;padding:4px 10px;min-height:32px}
+#rx-shortcuts button:hover,.med-foot [data-compare][aria-pressed=true]{background:var(--blue-bg)}
+.med-foot [data-compare]{margin-right:0;padding:6px 9px;border:1px solid var(--line);border-radius:9px;color:var(--blue);min-height:34px;font-size:13px}
+#label-review{background:var(--hover);border-radius:12px;padding:12px 16px 14px;margin-bottom:14px}
+#label-review h2{font-size:16px;line-height:1.5}
+#label-clear{font-size:13.5px;font-weight:670;color:var(--blue);min-height:32px}
+#label-list{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(295px,100%),1fr));gap:12px;margin:6px 0 10px}
+#label-list article{background:var(--sheet);border:1px solid var(--line);padding:9px 14px 12px;border-radius:10px;font-size:14px;overflow-wrap:anywhere}
+#label-list article b{max-width:calc(100% - 40px)}
+#label-list article a{display:inline-flex;align-items:center;gap:4px;color:var(--blue);font-size:13px;margin-top:6px}
+#label-list .i{width:16px;height:16px}
+#label-note{color:var(--pencil);font-size:14px}
+#label-note.overlap{background:var(--caution-bg);color:var(--caution);border-radius:7px;padding:8px 11px;font-weight:680}
+@media(min-width:761px){
+  #role-content #intake-next{align-self:start;position:sticky;top:4px}
+  #role-content .intake-grid{background:linear-gradient(to right,transparent calc(48.78% - 1px),var(--faint) 48.78%,transparent calc(48.78% + 1px))}
+  #role-content .intake-grid:not(:has(>section:not(#intake-history):not([hidden]))){background:none}
+  #role-content .intake-grid>section{border-left:0}
+}
+@media(max-width:760px){
+  .intake-grid{display:flex;flex-direction:column}
+  #role-content .intake-grid>section:not(:first-child){border-top:0}
+  #intake-history{order:2}
+  .intake-grid:has(>section:not(#intake-history):not([hidden])) #intake-history{border-top:1px solid var(--line)}
+  #role-panel[data-audience=pharmacist] #intake-history:has(.role-caution){order:0}
+  #rx-home #medicine-panel>.med-content,#rx-home #medicine-panel>summary{padding:13px}
+  #rx-shortcuts{gap:5px}
+  #rx-shortcuts b,#med-shortcut span{display:none}
+  #rx-shortcuts button{font-size:12px;padding:4px 8px}
+  #role-content .field-name button{min-height:36px;min-width:36px}
+}
+@media(max-width:450px){
+  #med-shortcut{gap:2px 6px}
+  #med-shortcut .plain{font-size:13px;gap:3px;padding-inline:2px}
+  #med-shortcut .plain .i{width:16px}
+  #med-shortcut button+button:before{display:none}
+  #label-review{padding:9px}
+  #label-list article{padding:8px}
+}
+#role-tabs.show-results{margin:23px 0 14px;scroll-margin-top:12px}
+#role-tabs.show-results button{background:var(--hover);border:1px solid var(--line);border-bottom:0}
+#role-tabs.show-results button[aria-selected=true]{background:var(--sheet);color:var(--blue)}
+#patient-ages{border-radius:13px;background:var(--sheet);border:1px solid var(--line);margin:12px auto}
+#patient-ages .people-next{flex-basis:100%;margin:0;font-size:15px;color:var(--ink)}
+.hero:not([data-preference=patient]) #med-shortcut button+button:before{display:none}
+@media(max-width:540px){
+  #role-tabs button{font-size:14px}
+  #role-tabs.show-results{margin-block:17px 11px}
+  #role-head #role-help{margin-top:0}
+}
+@media print{#patient-ages,#rx-home{display:none!important}}
+#review-input,.review-adjust{display:flex;align-items:center;justify-content:space-between;gap:14px}
+#review-input{padding:14px 23px 16px;background:var(--sheet);border:1px solid var(--line);border-radius:14px}
+#review-input>div:first-child{min-width:0}
+#review-caption{font-size:13px;color:var(--pencil);line-height:1.5;font-weight:630}
+#review-text{margin-top:3px;font-weight:640;font-size:16px;line-height:1.55;overflow-wrap:anywhere}
+.review-adjust{flex:none;gap:7px}
+.review-adjust button{font-size:14px;font-weight:660;color:var(--blue);border-radius:8px;min-height:37px;padding:6px 10px}
+.review-adjust button .i{width:16px;height:16px}
+#review-edit{background:var(--blue-bg);border:1px solid var(--line)}
+.review-adjust button:hover{box-shadow:0 0 0 1px var(--blue)}
+@media(max-width:640px){
+  #review-input{display:block;position:relative;padding:14px 15px}
+  .review-adjust{position:absolute;right:9px;top:7px;gap:2px}
+  .review-adjust button{padding:5px 7px;font-size:13px;min-height:34px}
+  #review-text{font-size:15px;margin-top:11px;font-weight:580}
+}
+@media print{#review-input{display:none!important}}
+
+/* Role report actions stay next to the selected audience. */
+#role-head{display:grid;grid-template-columns:auto 1fr auto;gap:5px 19px;padding-block:15px}
+#role-help{margin:0}
+#pdf-open{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:40px;border:1px solid var(--line);border-radius:10px;color:var(--blue);background:var(--blue-bg);font-size:14px;white-space:nowrap;padding:7px 13px;font-weight:690}
+#pdf-open:hover{border-color:currentColor}
+#pdf-open .i{width:17px;height:17px}
+#pdf-dialog{width:min(510px,calc(100% - 24px))}
+#pdf-dialog .dialog-head{padding:14px 16px 13px 22px;flex:none}
+.pdf-body{display:grid;gap:11px;padding:18px 22px 20px;font-size:14px;line-height:1.6;overflow:auto;color:var(--pencil);overscroll-behavior:contain}
+#pdf-description{font-size:17px;font-weight:700;letter-spacing:-.025em;line-height:1.4;color:var(--ink)}
+#pdf-scope{margin-top:-6px}
+#pdf-paper{border:0;margin:4px 0;padding:0;min-width:0}
+#pdf-paper legend{color:var(--ink);font-weight:700;margin-bottom:6px;padding:0}
+.pdf-sizes{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.pdf-sizes label{display:grid;grid-template-columns:auto 1fr;align-items:center;gap:0 9px;padding:10px 13px;border:1px solid var(--line);border-radius:11px;cursor:pointer}
+.pdf-sizes label:has(:checked){color:var(--blue);background:var(--blue-bg);border-color:currentColor}
+.pdf-sizes b{font-size:17px;line-height:1.4}
+.pdf-sizes input{margin:0;accent-color:var(--blue);width:17px;height:17px}
+.pdf-sizes span{grid-column:2;font-size:13px;white-space:nowrap}
+#pdf-inclusion,#pdf-language,#pdf-draft{font-size:13.5px}
+#pdf-inclusion,#pdf-draft{font-weight:650;color:var(--ink)}
+#pdf-draft{color:var(--caution);padding:8px;background:var(--caution-bg);border-radius:8px}
+.pdf-privacy{border-top:1px solid var(--line);padding-top:11px;font-size:13.5px}
+#pdf-save{min-height:47px;width:100%;justify-content:center;font-size:15px}
+#pdf-status:empty{display:none}
+#pdf-notices{min-width:0;font-size:13px}
+#pdf-notices summary{cursor:pointer;padding:4px 0}
+#pdf-notices pre{overflow-wrap:anywhere;white-space:pre-wrap;font:12px/1.4 monospace}
+@media(max-width:880px){
+  #role-head{grid-template-columns:minmax(0,1fr) auto;gap:7px 9px}
+  #role-help{grid-row:2;grid-column:1/-1}
+  #role-head .intake-title{flex-wrap:wrap}
+}
+@media(max-width:540px){
+  #pdf-open{font-size:13px;padding:6px 9px;gap:4px;min-height:37px}
+  #role-head{padding:13px 15px}
+  .pdf-body{padding:14px 16px}
+}
+@media(max-width:382px){
+  #pdf-dialog .dialog-head{padding:10px 12px}
+  .pdf-sizes span{grid-column:1/3;font-size:12px}
+  .pdf-sizes label{padding:8px 10px}
+  #role-badge{display:none}
+  #pdf-save{font-size:13px;padding:9px}
+}
+@media print{#pdf-dialog,#pdf-open,#review-input,#rx-home,#patient-ages{display:none!important}}
+
+/* An entitlement is separate from the selected role. */
+.foot{flex-wrap:wrap}
+#pass-manage{color:var(--blue);font-weight:680}
+#role-tabs button.pass-required:before{content:"유료";font-size:11px;letter-spacing:0;line-height:1.4;padding:1px 5px;color:var(--blue);font-weight:730;border:1px solid var(--line);border-radius:6px;order:1}
+#pass-dialog{width:min(505px,calc(100% - 24px));border-radius:18px}
+.pass-body{overflow:auto;overscroll-behavior:contain;padding:18px 24px 23px;color:var(--ink);font-size:15px;line-height:1.55}
+.pass-benefits{padding:0;margin:16px 0;list-style:none;display:grid;gap:12px}
+.pass-benefits li{display:flex;align-items:flex-start;gap:10px}
+.pass-benefits li>div{flex:1;display:grid;grid-template-columns:4em 1fr;align-items:baseline}
+.pass-benefits .i{height:23px;width:23px;padding:1px;margin-top:1px;color:var(--blue)}
+.pass-benefits p,.pass-sale,#pass-title+.subtext,.pass-body .subtext{color:var(--pencil);font-size:13.5px;margin:2px 0 0}
+#pass-plans{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:18px 0 9px}
+#pass-plans>div{display:flex;flex-direction:column;align-items:center;background:var(--hover);padding:12px 3px;border-radius:10px;border:1px solid var(--faint)}
+#pass-plans>div.pass-current{border-color:var(--blue);background:var(--blue-bg)}
+#pass-plans b{font-size:19px;font-variant-numeric:tabular-nums;letter-spacing:-.035em}
+#pass-plans span{color:var(--blue);font-size:14px;font-weight:700}
+#pass-plans small{color:var(--pencil);font-size:12.5px}
+.pass-buttons{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:17px 0 11px}
+.pass-buttons button,#recurring-open{font-size:14px;min-height:42px;padding:8px 12px;border-radius:10px}
+.pass-buttons .plain{border:1px solid var(--line);color:var(--blue);font-weight:700}
+#pass-select{flex:1}
+#pass-auto{flex:0.7;white-space:nowrap}
+#pass-auto[aria-expanded=true]{background:var(--blue-bg);border-color:var(--blue)}
+#pass-remove{color:var(--danger)}
+#pass-details,#pass-status:not(:empty){font-size:14px;font-weight:670;margin:14px 0 8px;color:var(--blue)}
+#pass-status:not(:empty){color:var(--caution)}
+#recurring{border:1px solid var(--line);border-radius:12px;padding:14px 15px;margin:12px 0;background:var(--sheet)}
+#recurring h3{font-size:16px}
+#recurring fieldset{display:flex;gap:12px;flex-wrap:wrap;padding:0;margin:6px 0 9px;border:none}
+#recurring legend{font-size:13px;padding:0;color:var(--pencil)}
+#recurring label{display:inline-flex;align-items:center;gap:6px;min-height:36px;font-weight:660;color:var(--ink);cursor:pointer}
+#recurring input{margin:0;width:18px;height:18px;accent-color:var(--blue)}
+#recurring-info{font-size:14px;margin-bottom:8px;font-weight:620}
+#recurring-open:not([hidden]){display:inline-flex;align-items:center;margin-bottom:8px}
+#recurring-manage:not([hidden]){display:block;color:var(--blue);font-size:14px;font-weight:680;padding:7px 0;text-underline-offset:3px}
+@media(max-width:680px){
+  #role-tabs button.pass-required:before{font-size:10px;padding:0 3px;position:absolute;right:5%;top:3px}
+  #role-tabs button.pass-required .i{transform:translateX(-8px)}
+  .pass-body{padding:14px 16px 18px;font-size:14px}
+  .pass-benefits{gap:7px;margin:12px 0}
+  .pass-benefits li{gap:7px}
+  .pass-benefits li>div{grid-template-columns:3.55em 1fr}
+  .pass-buttons{margin-top:12px}
+  #pass-plans>div{padding:9px 2px}
+  #pass-plans{gap:5px}
+  #pass-plans b{font-size:16px}
+  .foot span{flex-basis:100%}
+}
+@media(max-width:385px){
+  #role-tabs button.pass-required .i{transform:translateX(-10px)}
+  #role-tabs button.pass-required:before{right:2%}
+  #pass-plans b{font-size:14px}
+  #pass-plans span{font-size:13px}
+  #pass-plans small{font-size:11px}
+  .pass-buttons button{font-size:13px;padding:6px 10px}
+  #pass-remove{flex-basis:100%}
+}
+@media print{#pass-dialog{display:none!important}}
+
+#annual-summary{font-size:13px;font-weight:650;line-height:1.55;padding:8px 10px;border-radius:8px;background:var(--blue-bg);color:var(--blue);margin-bottom:9px}
+#pass-plans [data-plan=annual]{border-color:var(--blue)}
+.role-actions,.lit-intro,.lit-row,#lit-files,#lit-keywords,.lit-preview>div{display:flex;align-items:center;gap:8px}
+.role-actions{flex-wrap:wrap;justify-content:flex-end}
+#lit-open{display:inline-flex;align-items:center;gap:6px;background:var(--sheet);border:1px solid var(--line);color:var(--blue);border-radius:10px;font-weight:680;font-size:14px;min-height:40px;padding:7px 12px}
+#lit-open:hover{border-color:currentColor}
+#lit-open .i{height:17px;width:17px}
+a[data-nlm]:not([href]){color:var(--pencil);cursor:text;text-decoration:none;font-weight:500}
+a[data-nlm]:not([href]) .i,.lit-preview a[data-nlm]:not([href]),.citation a[data-nlm]:not([href]){display:none}
+.lit-intro{font-size:16px;justify-content:space-between;flex-wrap:wrap;gap:4px;color:var(--blue)}
+#lit-jump{font-size:14px;color:var(--blue);gap:4px;min-height:34px}
+#lit-jump .i{width:15px;height:15px;transform:rotate(90deg)}
+.lit-origin,#lit-files-note,.lit-preview p,.lit-preview>div,.lit-alert{font-size:13.5px;line-height:1.5;color:var(--pencil)}
+.lit-origin{margin:2px 0 12px}
+.lit-device{background:var(--hover);border-radius:12px;display:grid;grid-template-columns:minmax(0,1fr);padding:14px 16px;gap:8px}
+#lit-local label{color:var(--ink);margin-bottom:6px}
+#lit-value{min-width:0;width:100%;padding:9px 12px;font:inherit;color:var(--ink);border:1px solid var(--line);border-radius:9px;background:var(--field);line-height:1.4;min-height:42px}
+#lit-find{font-size:14px;min-height:42px;padding:0 16px}
+#lit-files,#lit-keywords{flex-wrap:wrap;font-size:13px;gap:6px}
+#lit-keywords:empty{display:none}
+#lit-files button,#lit-keywords button,#lit-more{min-height:31px;border:1px solid var(--line);border-radius:7px;padding:4px 9px;background:var(--sheet);color:var(--blue);font-weight:660;word-break:normal;overflow-wrap:anywhere}
+#lit-keywords button{font-weight:510}
+#lit-files button:hover,#lit-keywords button:hover,#lit-more:hover{border-color:currentColor}
+#lit-source{flex:1 1 115px;font-weight:620}
+#lit-files-note{margin:0;font-size:12.5px}
+#lit-status{margin:16px 0 9px;font-weight:670;font-size:14px;overflow-wrap:anywhere}
+.lit-preview{padding:13px 1px 12px;border-top:1px solid var(--line);display:grid;gap:5px;word-break:normal;overflow-wrap:anywhere}
+.lit-preview h3,.citation h3{font-size:16px;letter-spacing:-.015em;line-height:1.47}
+.lit-preview>div{font-size:13px;flex-wrap:wrap;justify-content:space-between;font-variant-numeric:tabular-nums}
+.lit-preview a{display:inline-flex;align-items:center;font-weight:630;color:var(--blue);gap:3px;min-height:28px}
+.lit-preview a .i{width:14px;height:14px}
+.lit-alert{color:var(--danger);font-weight:730}
+#lit-more{display:flex;margin:2px auto 10px;padding:8px 20px;font-size:14px}
+.lit-live{border-top:1px solid var(--line);padding-top:18px;margin-top:8px}
+.lit-live h3{font-size:17px;margin-bottom:5px}
+#fetch-papers:disabled{background:var(--hover);color:var(--pencil);cursor:default}
+@media(max-width:540px){
+  #lit-open{min-height:37px;font-size:13px;gap:3px;padding:6px 8px}
+  #lit-open .i{display:none}
+  .role-actions{gap:5px}
+  .lit-device{padding:11px 12px}
+  #lit-files-note{font-size:12px}
+  #lit-value{padding-inline:9px}
+  #lit-value::placeholder{font-size:13px}
+  #lit-find{padding-inline:12px}
+  .lit-intro{font-size:15px}
+  .lit-origin{font-size:13px}
+  #lit-jump{font-size:13px}
+  #role-head #role-badge{display:none}
+}
+@media(max-width:390px){
+  #role-head{grid-template-columns:minmax(0,1fr)}
+  #role-help{grid-column:1}
+  .role-actions{display:grid;grid-template-columns:0.7fr 1fr}
+  #pass-plans b{font-size:13.5px}
+}
+@media(min-width:541px) and (max-width:680px){
+  #role-tabs button.pass-required .i{display:none}
+  #role-tabs button.pass-required:before{position:static}
+}
+@media print{.role-actions{display:none!important}}
+
 .guide{max-width:810px;margin:auto}.guide h1{font-size:28px}.guide article{margin-top:0}.guide li{margin-top:6px}.guide h2{margin-top:1.6em;font-size:20px}
 </style></head><body class="guide">
 <svg xmlns="http://www.w3.org/2000/svg" aria-hidden="true" style="display:none">
+  <symbol id="person" viewBox="0 0 24 24"><circle cx="12" cy="7" r="4"/><path d="M4 21v-2a6 6 0 0 1 6-6h4a6 6 0 0 1 6 6v2"/></symbol>
+  <symbol id="family" viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.5"/><path d="M2 20v-1a5 5 0 0 1 5-5h4a5 5 0 0 1 5 5v1M16 5a3.3 3.3 0 0 1 0 6.5m2 3a5 5 0 0 1 4 5.5"/></symbol>
+  <symbol id="stethoscope" viewBox="0 0 24 24"><path d="M5 3H3v5a5 5 0 0 0 10 0V3h-2M5 2v2m6-2v2M8 13v2.5a5.5 5.5 0 0 0 11 0v-3"/><circle cx="19" cy="10" r="2.5"/></symbol>
   <symbol id="search-icon" viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="7.5"/><path d="m16 16 5.5 5.5"/></symbol>
   <symbol id="microphone" viewBox="0 0 24 24"><rect x="8.5" y="2" width="7" height="12" rx="3.5"/><path d="M5 10.5a7 7 0 0 0 14 0M12 17.5V22m-3.5 0h7"/></symbol>
   <symbol id="stop-voice" viewBox="0 0 24 24"><rect x="5" y="5" width="14" height="14" rx="2" fill="currentColor" stroke="none"/></symbol>
@@ -1007,7 +1473,7 @@ strong.urgent-term,.prose strong.urgent-term,.urgent-input,.urgent-tag b,.urgent
   <path d="M35 1.8q.5 6 5.2 6.7Q35.6 9 35 15q-.8-5.9-5.4-6.5Q34 7.7 35 1.8Z" fill="currentColor" stroke-width="1.6"/>
   <path d="M30 29.8v8m-4-4h8" stroke-width="2.6"/>
 </svg>
-Yacktail<small>v0.1.9</small></a><div class="themes" role="radiogroup" aria-label="화면 테마"><button type="button" role="radio" data-theme-choice="system" aria-label="시스템 설정 따름" title="시스템 설정 따름" aria-checked="false"><svg class="i" aria-hidden="true"><use href="#auto"/></svg></button><button type="button" role="radio" data-theme-choice="light" aria-label="밝게" title="밝게" aria-checked="false"><svg class="i" aria-hidden="true"><use href="#light"/></svg></button><button type="button" role="radio" data-theme-choice="dark" aria-label="어둡게" title="어둡게" aria-checked="false"><svg class="i" aria-hidden="true"><use href="#dark"/></svg></button></div></header>
+Yacktail<small>v0.1.10</small></a><div class="themes" role="radiogroup" aria-label="화면 테마"><button type="button" role="radio" data-theme-choice="system" aria-label="시스템 설정 따름" title="시스템 설정 따름" aria-checked="false"><svg class="i" aria-hidden="true"><use href="#auto"/></svg></button><button type="button" role="radio" data-theme-choice="light" aria-label="밝게" title="밝게" aria-checked="false"><svg class="i" aria-hidden="true"><use href="#light"/></svg></button><button type="button" role="radio" data-theme-choice="dark" aria-label="어둡게" title="어둡게" aria-checked="false"><svg class="i" aria-hidden="true"><use href="#dark"/></svg></button></div></header>
 <main><article class="paper prose">
 <h1>약물과 증상 살펴보기</h1>
 <p><strong class="usage-label">교육용, 참고용, 부작용 확인 및 <a href="#usage-info" aria-haspopup="dialog" aria-controls="usage-info" title="복약 설명과 복약 지도의 차이 보기">복약 설명</a>용</strong> 개인별 복약 지도는 제공하지 않습니다.</p>
@@ -1019,6 +1485,20 @@ Yacktail<small>v0.1.9</small></a><div class="themes" role="radiogroup" aria-labe
 <li>여러 약물은 쉼표로 나누고, 복용 시점과 정 수는 약 이름 옆에 적습니다. ‘2시간 전 타이레놀 1정, 1시간 전 이부프로펜 1정’은 입력 형식을 보여 주는 가상 기록입니다. 병용 또는 복용 방법을 권하는 예시가 아닙니다.</li>
 <li>인식된 성분명과 시점, 수량을 반드시 확인하고 <b>기록 수정</b>에서 고치세요. 같은 약을 여러 번 입력하면 성분은 한 번만 선택되고 복용 시점은 구분할 수 있습니다.</li>
 <li>직접 관찰한 내용을 입력할 수 있습니다. 개인의 반응이나 용량에 따른 혈중 농도는 계산하지 않습니다. 정 수만으로 함량을 알 수 없고 반감기는 다음 복용 시각이 아닙니다.</li></ol>
+<h2>누가 사용할지 선택하기</h2>
+<p>첫 화면과 결과 화면에 <b>환자 · 보호자 · 의사 · 약사</b> 탭이 있습니다. 한 번 입력하고 관점만 바꿔 볼 수 있습니다. 마지막 역할은 이 브라우저에 저장됩니다.</p>
+<ul>
+<li><b>환자</b>는 입력한 말, 약의 효과와 부작용, 진료 때 확인할 질문을 살펴봅니다.</li>
+<li><b>보호자</b>는 직접 본 변화와 전해 들은 말을 구분해 적습니다. 공유를 선택하면 이 창에서 의사·약사 화면과 해당 PDF에도 메모가 들어갑니다.</li>
+<li><b>의사</b>는 첫 발화에 이어 질문과 답변을 차례로 기록합니다. 앱의 다음 질문은 문진할 때 검토할 예시입니다.</li>
+<li><b>약사</b>는 제품별 성분, 함량과 방출 방식을 나란히 비교합니다. 비교 목록에 담았다는 사실만으로 복용 이력이 생기지는 않습니다.</li>
+</ul>
+<h3>의료인 이용권</h3>
+<p>환자·보호자와 응급 안내는 무료입니다. 의사와 약사 기능은 이용권 하나로 함께 사용합니다. <b>의료인 이용권 → 이용권 파일 등록</b>에서 판매자가 발급한 .ytpass 파일을 선택하세요. 이 기기에서 인터넷 없이 확인합니다. 파일은 타인에게 전달하지 마세요. 이용권은 의료인 자격 증명이 아닙니다.</p>
+<p>개별 구매는 자동 갱신되지 않습니다. 자동결제는 별도 신청이 필요하며 준비 중에는 청구되지 않습니다. 신청했다면 매번 새로 발급된 파일을 받아 등록하세요. <b>이 기기에서 해제</b>는 자동결제를 중단하지 않습니다. 해지는 결제 서비스의 이용권 관리에서 진행하세요.</p>
+<h3>PDF 저장</h3>
+<p>결과에서 역할을 고르고 <b>PDF 저장</b>을 눌러 A4 또는 Letter를 선택하세요. 환자·보호자는 한국어 한 부, 의사·약사는 한국어와 영어 두 부를 담은 ZIP을 기기에서 만듭니다. 영어 보고서에도 직접 입력한 기록은 원어로 남습니다.</p>
+<p>호환되는 PDF 뷰어에서 편집과 복사를 제한하고 인쇄를 허용합니다. 누구나 파일을 열 수 있고 다른 프로그램에서 변경될 수 있습니다. 저장·공유하기 전에 기록, 번역과 개인정보를 확인하세요.</p>
 <h2>허가 의약품 검색</h2>
 <p>식품의약품안전처 의약품안전나라의 2026-12-31 기준 정상 허가 완제의약품 35,188개를 조회합니다. 55개 품목은 목록에 주성분이 표시되지 않아 제품명이나 품목기준코드로 찾아야 합니다. 실제 유통 여부와 최신 허가 상태는 해당 품목의 허가정보를 확인하세요.</p>
 <p>예를 들어 ‘메틸페니데이트’를 검색하고 속방·서방을 함께 누르면 두 방식이 모두 확인된 제제가 남습니다. 메디키넷의 장용 펠렛은 뒤늦게 방출되므로 서방 검색에도 포함합니다. ‘울트라셋서방정’처럼 여러 성분이 들어 있으면 층별 구성량을 성분마다 확인하세요. 표의 함량은 복용 지시가 아닙니다.</p>
@@ -1030,8 +1510,16 @@ Yacktail<small>v0.1.9</small></a><div class="themes" role="radiogroup" aria-labe
 <p>‘에이스’처럼 간식과 약 이름이 겹치면 제품을 직접 확인하기 전까지 약에서 제외합니다. ‘이지엔6’의 6은 제품명에 들어가는 숫자입니다. ‘이지엔 6캅셀’처럼 수량으로도 읽힐 때는 두 가지를 나누어 확인합니다. 포장에 적힌 한 단위의 함량과 실제 복용량은 다릅니다.</p>
 <h2>말로 입력하고 답변 듣기</h2>
 <p>태그·문장 입력기, 진료 질문, 내 답변, 의약품 검색, 관찰한 변화에서 마이크를 누르세요. 인식 방식과 전송 안내를 확인하고 <b>말하기 시작</b>을 누릅니다. <b>말하기 마침</b>을 누르거나 한 문장이 끝나면 내용을 고칠 수 있습니다. 약 이름·함량·시각·수량을 확인한 뒤 <b>입력하기</b>를 누르세요. 기존 내용에는 말을 덧붙이며, 앱이 만든 예시 질문은 새 질문으로 바꿀 수 있습니다.</p>
-<p><b>답변 듣기</b>에서 읽을 부분과 속도를 고르세요. 읽는 중에는 일시정지하거나 중지할 수 있습니다. 직접 적은 문장, 진료 메모와 관찰 기록은 읽지 않습니다. 숫자와 약 이름은 화면에서도 확인하세요. 공공장소에서는 이어폰 사용을 권합니다.</p>
+<p><b>답변 듣기</b>에서 읽을 부분과 속도를 고르세요. <b>목소리</b>에서 예문을 듣고 음색과 발음을 바꿀 수 있습니다. 앱의 설명과 질문을 읽으며 진료 메모와 관찰 기록은 읽지 않습니다. 공공장소에서는 이어폰 사용을 권합니다.</p>
 <p>음성 입력과 음성 합성(TTS)은 기기와 브라우저의 한국어 지원 여부에 따라 달라집니다. 기기 내 인식이 가능하면 우선 사용합니다. 일부 브라우저에는 <b>한국어 팩 설치</b>가 표시됩니다. 브라우저의 온라인 인식을 시작하면 음성이, 온라인 읽어주기에 동의하면 약 이름과 증상 등이 포함된 설명이 제공사에 전송될 수 있습니다. 외부 전송을 원치 않으면 해당 기능을 시작하지 마세요. Yacktail은 녹음 파일을 만들거나 저장하지 않습니다.</p>
+<h3>의사에게 할 말 연습하기</h3>
+<p>약과 관계없는 일도 말할 수 있습니다. <b>문장 입력기</b>에 “요즘 잠이 안 온다. 한밤중에 2번씩 깬다.”라고 적고 <b>진료실 말하기</b>를 누르세요. “요즘 잠이 안 와요. 한밤중에 두 번씩 깨요.”처럼 다듬어 읽습니다. 첫 문장과 내 답변을 따로 고르거나 함께 읽을 수 있습니다. 원문과 메모는 바뀌지 않습니다.</p>
+<p>말하기 전에 문장과 발음을 확인하세요. <b>원문 불러오기</b>로 돌아가거나 원하는 대로 고칠 수 있습니다. 내 말은 한국어 기기 음성이나 설치한 대화 음성으로만 재생합니다. 해당 음성이 없으면 화면에서 내용을 확인하세요.</p>
+<p>“저는 중학생이에요”처럼 직접 밝힌 단서가 있으면 연령대를 추정합니다. 단서가 없거나 엇갈리면 기본 목소리를 사용합니다. 연령대와 말투는 직접 고를 수 있고, 실제 나이나 성격을 판정하지 않습니다.</p>
+<p>mg 발음은 입력한 표현이나 직접 고른 값을 따릅니다. 부피나 농도와 헷갈릴 수 있는 문장에서는 ‘미리’ 또는 ‘밀리’로 줄이지 않습니다. 약 이름과 용량, 단위는 합성 음성에서 다르게 들릴 수 있으니 반드시 원문으로 확인하세요.</p>
+<h3>기기 내 대화 음성</h3>
+<p>웹 앱에서 <b>기기 내 대화 음성</b>을 열면 설치 전에 합성 목소리 샘플을 들을 수 있습니다. <b>설치</b>를 누르면 Hugging Face에서 Qwen3-TTS 모델 약 1.07GB를 받습니다. 이때 입력한 문장이나 음성은 보내지 않습니다. 설치 뒤에는 인터넷 없이 기기에서 합성합니다. 같은 메뉴에서 설치를 중지하거나 이어서 받고, 모델을 삭제할 수 있습니다.</p>
+<p>기기에 따라 메모리 부족으로 작동하지 않거나 한 문장에 몇 분씩 걸릴 수 있습니다. 바로 들어야 하면 한국어 기기 음성을 선택하세요. 위급하면 음성을 기다리지 말고 119에 연락하세요. 파일로 내려받은 단일 HTML에서는 기기와 브라우저의 음성 기능만 사용할 수 있습니다.</p>
 <h2>진료 질문과 내 답변</h2>
 <p>첫 문장 다음에 의사에게 실제로 들은 질문을 적거나 <b>질문 만들기</b>를 누르세요. 먼저 실제로 말씀하신 내용을 바탕으로 Posty 구문 생성기로 질문을 만듭니다. 단서가 한 가지뿐이면 기본 960문항에서, 거기에 맞는 주제가 없을 때는 기존 698문항에서 해당하는 질문만 찾습니다. 답변이 들어오면 다시 문맥에서 질문을 만듭니다. <b>다른 질문</b>과 <b>이전 질문</b>으로 살펴볼 수 있습니다. 응급 안내가 필요하거나 문맥이 부족하면 질문을 생략할 수 있습니다.</p>
 <p>“글씨를 쓸 때 왼손이 떨려요”라고 적으면 글씨를 쓰기 시작할 때부터 떨리는지 묻습니다. “10분쯤 쓰면 떨리기 시작해요”라고 답하면 쓰기를 멈춘 뒤에도 떨리는지 물어봅니다. <b>다른 추가 질문</b>을 눌러도 직접 입력한 대화는 그대로이고, 진료 메모에 표시되는 예시만 바뀝니다.</p>
@@ -1053,9 +1541,12 @@ Yacktail<small>v0.1.9</small></a><div class="themes" role="radiogroup" aria-labe
 <p>Hugging Face에서 제공하는 <b>multilingual-e5-small</b>은 발화, 질문, 답변을 각각 숫자 384개로 표현합니다. 이 모델 본체는 고정하고 Posty 등에서 추출한 단서를 함께 넣어 가상 사례의 주제를 고르는 부분을 학습했습니다. 분석은 기기 안에서 실행합니다. 이 점수로 약물·용량을 정하거나 응급 여부를 판단하지 않습니다.</p>
 <p>가상 사례를 다섯 그룹으로 나눠 한 그룹씩 학습에서 제외하고 평가했습니다. 리포트에서 기준 주제를 찾은 항목 중 답변 후 해석은 1,247건 중 705건(56.5%), 진료가 필요한 이유는 1,362건 중 861건(63.2%)에서 첫 번째로 고른 주제가 일치했습니다. 이 수치로 진단 정확도나 실제 진료의 안전성을 판단할 수 없습니다.</p>
 <p>관련 태그에서 <b>증상이 달라진 시점 비교하기</b>를 열면 특정 약의 사용 전후와 이전의 비슷한 경험을 정리할 수 있습니다. 비교할 약물이나 태그를 바꾸면 이 정보는 지워집니다. 실제로 노출 시점을 바꾸거나 다시 복용해 시험하지 마세요.</p>
+<h2>논문 미리보기</h2>
+<p><b>이 기기에서 찾기</b>에서 내장 문헌을 영문 제목 단어나 PMID로 찾을 수 있습니다. <b>서지 파일 열기</b>에서 별도 .ytlit 파일을 고르면 이 창에서 검색할 수 있는 범위가 넓어집니다. 파일과 검색어는 전송되지 않습니다. 새로고침하면 파일을 다시 선택하세요.</p>
+<p>서지 미리보기에는 제목, 발행 정보와 문헌 번호 등이 표시됩니다. 초록과 전문은 포함하지 않습니다. 인터넷이 연결돼 있을 때 PubMed에서 최신 정정·철회 여부와 연구 내용을 확인하세요. 실시간 조회는 검색식을 확인한 뒤 직접 실행합니다.</p>
 <h2>자료와 개인정보</h2>
 <p>내장 요약은 최신 허가사항을 실시간으로 가져온 자료가 아닙니다. 국내 제품은 <a href="https://nedrug.mfds.go.kr/searchDrug" rel="noreferrer">의약품안전나라</a>, 미국 설명서는 <a href="https://dailymed.nlm.nih.gov/dailymed/" rel="noreferrer">DailyMed</a>에서 다시 확인하세요. 국가와 제형에 따라 적응증과 경고가 다릅니다.</p>
-<p>검색과 분석은 이 창에서 처리합니다. 입력한 약물과 기록은 새로고침하거나 창을 닫으면 사라집니다. 테마만 기기에 저장합니다. 보고서를 인쇄하거나 PDF로 저장하면 개인정보가 포함될 수 있습니다.</p>
+<p>검색과 분석은 이 창에서 처리합니다. 입력한 약물과 기록은 새로고침하거나 창을 닫으면 사라집니다. 기기에는 테마와 역할, 등록한 이용권, 오프라인 앱 파일, 선택한 음성 모델이 저장됩니다. 연습 중 만든 대화 음성은 잠시 메모리에서만 다시 쓰며 창을 닫거나 내용을 고치면 지웁니다. 보고서를 인쇄하거나 PDF로 저장하면 개인정보가 포함될 수 있습니다.</p>
 <p>PubMed 조회를 누르면 표시된 영문 검색식이 NCBI로 전달됩니다. 외부 검색 링크를 직접 열 때도 그 검색어가 해당 사이트로 전달됩니다. 검색 결과는 자동으로 검토된 근거가 아니므로 원문에서 연구 대상과 방법, 결과를 확인하세요.</p>
 <h2>자살사고와 자해, 도움을 받을 곳</h2>
 <p><strong>자살사고, 자살충동, 자살 의도, 자살계획, 자살시도, 자살, 자해, 자해충동, 비자살성 자해</strong>를 약 없이도 검색할 수 있습니다. 생각과 행동, 약물에 관한 관찰과 가설을 구분합니다. 검색어로 개인의 의도나 위험의 크기를 판정하지 않습니다.</p>

@@ -1,0 +1,5 @@
+# The service worker checks the exact release bytes.
+/* -text
+/index.html -diff linguist-generated=true
+/yacktail.html -diff linguist-generated=true
+/voice-*.js linguist-generated=true
