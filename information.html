@@ -726,6 +726,14 @@ textarea{resize:vertical}
 .interview-line label{font-size:14px;font-weight:670}
 #interview button{border-radius:7px;color:var(--blue);font-size:13px;font-weight:690;min-height:34px;padding:3px 8px;text-decoration:underline;text-underline-offset:3px}
 #interview #make-question{background:var(--soft);color:var(--ink);text-decoration:none;border:1px solid var(--line)}
+.question-controls{display:flex;align-items:center;flex-wrap:wrap;gap:4px;margin-left:auto}
+.question-step{color:var(--blue);font-size:13px;line-height:1.5;font-weight:670;font-variant-numeric:tabular-nums}
+#question-step{margin-top:6px}
+#further-question{margin-top:14px;padding-top:7px;border-top:1px solid var(--line);line-height:1.55;font-size:14px}
+#further-question small{display:block;color:var(--pencil);font-size:12.5px}
+#further-question .question-step{margin-top:2px}
+#further-text{font-size:15px;margin:5px 0 8px;overflow-wrap:anywhere}
+#interview button:disabled{color:var(--pencil);text-decoration:none;cursor:default}
 #interview textarea{margin-top:5px;color:var(--ink);background:var(--field);border:1px solid var(--line);resize:vertical;padding:9px 12px;border-radius:9px;display:block;width:100%;font:inherit;line-height:1.54;letter-spacing:inherit;min-height:68px}
 #interview textarea::placeholder{color:var(--pencil);opacity:1}
 #interview textarea.urgent-input{color:var(--danger);font-weight:740}
@@ -887,7 +895,7 @@ strong.urgent-term,.prose strong.urgent-term,.urgent-input,.urgent-tag b,.urgent
   <path d="M35 1.8q.5 6 5.2 6.7Q35.6 9 35 15q-.8-5.9-5.4-6.5Q34 7.7 35 1.8Z" fill="currentColor" stroke-width="1.6"/>
   <path d="M30 29.8v8m-4-4h8" stroke-width="2.6"/>
 </svg>
-Yacktail<small>v0.1.5</small></a><div class="themes" role="radiogroup" aria-label="화면 테마"><button type="button" role="radio" data-theme-choice="system" aria-label="시스템 설정 따름" title="시스템 설정 따름" aria-checked="false"><svg class="i" aria-hidden="true"><use href="#auto"/></svg></button><button type="button" role="radio" data-theme-choice="light" aria-label="밝게" title="밝게" aria-checked="false"><svg class="i" aria-hidden="true"><use href="#light"/></svg></button><button type="button" role="radio" data-theme-choice="dark" aria-label="어둡게" title="어둡게" aria-checked="false"><svg class="i" aria-hidden="true"><use href="#dark"/></svg></button></div></header>
+Yacktail<small>v0.1.6</small></a><div class="themes" role="radiogroup" aria-label="화면 테마"><button type="button" role="radio" data-theme-choice="system" aria-label="시스템 설정 따름" title="시스템 설정 따름" aria-checked="false"><svg class="i" aria-hidden="true"><use href="#auto"/></svg></button><button type="button" role="radio" data-theme-choice="light" aria-label="밝게" title="밝게" aria-checked="false"><svg class="i" aria-hidden="true"><use href="#light"/></svg></button><button type="button" role="radio" data-theme-choice="dark" aria-label="어둡게" title="어둡게" aria-checked="false"><svg class="i" aria-hidden="true"><use href="#dark"/></svg></button></div></header>
 <main><article class="paper prose">
 <h1>약물과 증상 살펴보기</h1>
 <p><strong class="usage-label">교육용, 참고용, 부작용 확인 및 <a href="#usage-info" aria-haspopup="dialog" aria-controls="usage-info" title="복약 설명과 복약 지도의 차이 보기">복약 설명</a>용</strong> 개인별 복약 지도는 제공하지 않습니다.</p>
@@ -909,7 +917,9 @@ Yacktail<small>v0.1.5</small></a><div class="themes" role="radiogroup" aria-labe
 <p>‘문맥 추정’은 문장에서 짐작한 검색 주제입니다. 과거 경험, 부정 표현, 다른 사람 이야기는 잘못 구분할 수 있습니다. 체크된 항목과 복용 기록을 검토한 뒤 <b>분석하기</b>를 누르세요. 새 문장으로 분석하면 이전 분석과 기록이 교체됩니다.</p>
 <p>‘에이스’처럼 간식과 약 이름이 겹치면 제품을 직접 확인하기 전까지 약에서 제외합니다. ‘이지엔6’의 6은 제품명에 들어가는 숫자입니다. ‘이지엔 6캅셀’처럼 수량으로도 읽힐 때는 두 가지를 나누어 확인합니다. 포장에 적힌 한 단위의 함량과 실제 복용량은 다릅니다.</p>
 <h2>진료 질문과 내 답변</h2>
-<p>첫 문장 다음에 의사에게 실제로 들은 질문을 적거나 <b>질문 만들기</b>를 누르고, 본인의 답변을 입력하세요. 질문에만 나온 약이나 증상은 복용 기록에 추가하지 않습니다. 첫 문장을 수정하면 이전 대화와 연결할지 다시 확인합니다.</p>
+<p>첫 문장 다음에 의사에게 실제로 들은 질문을 적거나 <b>질문 만들기</b>를 누르세요. 첫 문장을 바탕으로 690개 기본 문항 중 관련된 내용을 골라 Posty 구문 생성기로 예시를 만듭니다. <b>다른 질문</b>과 <b>이전 질문</b>으로 살펴볼 수 있습니다. 응급 안내가 필요하거나 문맥이 부족하면 질문을 생략할 수 있습니다.</p>
+<p>“글씨를 쓸 때 왼손이 떨려요”라고 적으면 글씨를 쓰기 시작할 때부터 떨리는지 묻습니다. “10분쯤 쓰면 떨리기 시작해요”라고 답하면 쓰기를 멈춘 뒤에도 떨리는지 물어봅니다. <b>다른 추가 질문</b>을 눌러도 직접 입력한 대화는 그대로이고, 진료 메모에 표시되는 예시만 바뀝니다.</p>
+<p>질문에만 나온 약이나 증상은 복용 기록에 추가하지 않습니다. 답변을 적은 뒤 첫 문장을 수정하면 이전 대화와 연결할지 다시 확인합니다. 문답으로 약효나 플라시보 효과를 판별할 수 없습니다.</p>
 <p>“약을 먹고 나서 아팠다”에서는 복용 뒤 통증을 느꼈다는 사실을 보고했습니다. ‘중립’은 약 때문인지에 대한 의견을 밝히지 않았다는 뜻입니다. 증상의 심각도와는 관계가 없습니다. “약 때문인 것 같다”는 본인의 추측입니다. <b>앱이 제시한 가설</b>은 별도로 표시합니다.</p>
 <p>가상 진료 예시에는 증상이 있을 때 주의할 행동, 진료 때 확인할 사항과 진료과가 나옵니다. 의료진에게 보여 줄 메모를 편집하고 복사할 수 있습니다. 복사한 내용은 기기의 클립보드에 남을 수 있습니다.</p>
 <h2>보고서를 해석할 때</h2>
