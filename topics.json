@@ -1,0 +1,19 @@
+{
+  "file": "Yacktail-NLM-topics-2026-12-30.ytlit",
+  "date": "2026-12-30",
+  "count": 999444,
+  "bytes": 90701827,
+  "sha256": "16ad6f3bbfe3e5700e4070f46a394a34047da5a4dccd870ae28775a2d4a3c603",
+  "parts": [
+    {
+      "file": "Yacktail-NLM-topics-2026-12-30.ytlit.001",
+      "size": 45350914,
+      "sha256": "618bc0b94b3f39a1f6b4f033a197fad280c2ca228f5f3e611080c698f314cbfc"
+    },
+    {
+      "file": "Yacktail-NLM-topics-2026-12-30.ytlit.002",
+      "size": 45350913,
+      "sha256": "e21254c8345e7a40849944ddf3e93a3663c2f35915a176d20484d5fe137459ac"
+    }
+  ]
+}
