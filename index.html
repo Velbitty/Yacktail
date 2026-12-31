@@ -1407,6 +1407,10 @@ a[data-nlm]:not([href]) .i,.lit-preview a[data-nlm]:not([href]),.citation a[data
 .lit-preview a{display:inline-flex;align-items:center;font-weight:630;color:var(--blue);gap:3px;min-height:28px}
 .lit-preview a .i{width:14px;height:14px}
 .lit-alert{color:var(--danger);font-weight:730}
+.lit-notice{border-inline-start:3px solid var(--danger);padding:3px 0 3px 10px;line-height:1.52;overflow-wrap:anywhere}
+.lit-notice .lit-alert{display:block}
+.lit-notice small,.references .lit-notice small{display:block;margin:2px 0 0;font-size:13px;color:var(--pencil)}
+.lit-notice a[data-nlm]:not([href]){display:none}
 #lit-more{display:flex;margin:2px auto 10px;padding:8px 20px;font-size:14px}
 .lit-live{border-top:1px solid var(--line);padding-top:18px;margin-top:8px}
 .lit-live h3{font-size:17px;margin-bottom:5px}
@@ -1533,7 +1537,7 @@ a[data-nlm]:not([href]) .i,.lit-preview a[data-nlm]:not([href]),.citation a[data
   <path d="M35 1.8q.5 6 5.2 6.7Q35.6 9 35 15q-.8-5.9-5.4-6.5Q34 7.7 35 1.8Z" fill="currentColor" stroke-width="1.6"/>
   <path d="M30 29.8v8m-4-4h8" stroke-width="2.6"/>
 </svg>
-<span>Yacktail</span><small>v0.1.11</small></a>
+<span>Yacktail</span><small>v0.1.12</small></a>
   <div class="tools">
     <button type="button" class="install" id="install-open" aria-label="앱 설치" title="앱 설치" hidden><svg class="i" aria-hidden="true"><use href="#download"/></svg><span>앱 설치</span></button>
     <button type="button" class="help" id="help-open" aria-label="도움말" title="도움말"><svg class="i" aria-hidden="true"><use href="#help"/></svg></button>
@@ -30014,6 +30018,46 @@ const evidence={
       "doi": "10.1097/WNF.0b013e31825645d1"
     }
   },
+  "corrections": {
+    "22529202": {
+      "citation": "Neurology. 2013;80(9):871. PMC3693766",
+      "ko": "편두통 예방 지침에서 핀돌롤·클로니딘·니카르디핀의 권고 등급을 정정했습니다.",
+      "en": "The authors revised the recommendation grades for pindolol, clonidine and nicardipine in the migraine prevention guideline."
+    },
+    "30712879": {
+      "citation": "Lancet. 2019;393(10182):1698.",
+      "pmid": "31034378"
+    },
+    "31303314": {
+      "citation": "Lancet. 2019;394(10202):918.",
+      "pmid": "31526735",
+      "ko": "그림 3의 조테핀과 할로페리돌 비교 수치와 연구비 관련 고지 등을 정정했습니다.",
+      "en": "The correction revises the comparison of zotepine with haloperidol in Figure 3 and clarifies funding disclosures."
+    },
+    "32675910": {
+      "citation": "Aust Prescr. 2020;43(4):141.",
+      "pmid": "32921894",
+      "ko": "일부 이뇨제와 함께 사용할 때 리튬 농도가 달라질 수 있습니다. 항상 상승한다고 단정할 수 없습니다.",
+      "en": "Some diuretics may alter lithium concentrations. The direction of the change can vary."
+    },
+    "38851198": {
+      "citation": "Lancet Psychiatry. 2024;11(9):e11.",
+      "pmid": "39096930"
+    },
+    "29689691": {
+      "citation": "J Affect Disord. 2019;259:440.",
+      "pmid": "31611001"
+    },
+    "12511175": {
+      "citation": "Arch Gen Psychiatry. 2003;60(7):735."
+    },
+    "41768277": {
+      "citation": "EClinicalMedicine. 2026;94:103901.",
+      "pmid": "42011221",
+      "ko": "저자 한 명이 받은 강연료에 관한 이해관계 공개 내용을 추가했습니다.",
+      "en": "The authors added a disclosure of a speaking honorarium received by one author."
+    }
+  },
   "labels": {
     "acetaminophen": {
       "setId": "1622f694-4d63-4c56-8737-fae31f0ecfb7",
@@ -36156,19 +36200,17 @@ const previewLibrary=(()=>{
       '<button type="button" id="lit-attach">서지 파일 열기</button>'+
       '<input type="file" id="lit-file" accept=".ytlit" hidden aria-label="서지 파일 선택">'+
       '<button type="button" id="lit-detach" hidden>연결 해제</button></div>'+
-      '<p id="lit-files-note">전체 서지 파일(.ytlit)은 이 창에서만 읽습니다. 검색어와 파일은 전송하지 않습니다.</p></div>'+
+      '<p id="lit-files-note">서지 파일(.ytlit)은 이 창에서만 읽습니다. 검색어와 파일은 전송하지 않습니다. 내장 문헌 외에는 별도 정정 공지가 누락될 수 있습니다.</p></div>'+
       '<p role="status" id="lit-status"></p><div id="lit-previews"></div>'+
       '<button class="plain" type="button" id="lit-more" hidden>더 보기</button>';
   }
   function preview(p) {
     const id=String(p.pmid || p.id);
     if (!/^[1-9]\d{0,8}$/.test(id)) return '';
-    const types=p.types||[];
-    const withdrawn=types.filter(t=>/retract|expression of concern|erratum|corrected and republished/i.test(t));
     const detail=[p.author,p.journal,p.date].filter(Boolean).join(' · ');
     return '<article class="lit-preview"><h3 lang="en">'+esc(p.title||'Title unavailable')+'</h3>'+
       '<p lang="en">'+esc(detail)+'</p>'+
-      (withdrawn.length?'<strong class="lit-alert">철회·정정 관련 기록 확인 · '+esc(withdrawn.join(' · '))+'</strong>':'')+
+      citationAlerts(p)+
       '<div><span>PMID '+id+'</span>'+sourceLink(nlmBase+id+'/','PubMed에서 보기')+'</div></article>';
   }
   function localQuery(value) {
@@ -36369,9 +36411,59 @@ function relatedPapers(topic,items) {
   return [...results];
 }
 function paperURL(key) {return 'https://pubmed.ncbi.nlm.nih.gov/'+evidence.papers[key].pmid+'/';}
+// A notice has its own publication type. The original paper may only have
+// a directional link to the notice, even when its own type is "Journal Article".
+const publicationFlags=new Map([
+  ['retracted publication','이 논문은 철회되었습니다'],
+  ['retraction notice','논문 철회 공지입니다'],
+  ['retraction of publication','논문 철회 공지입니다'],
+  ['published erratum','논문 정정 공지입니다'],
+  ['expression of concern','편집부의 우려 표명입니다'],
+  ['corrected and republished article','정정 후 재출판된 논문입니다']
+]);
+const linkedFlags=new Map([
+  ['retraction in','이 논문은 철회되었습니다'],
+  ['retraction of','논문 철회 공지입니다'],
+  ['expression of concern in','이 논문에 대해 편집부가 우려를 표명했습니다'],
+  ['expression of concern for','편집부의 우려 표명입니다'],
+  ['erratum in','이 논문에 정정 공지가 있습니다'],
+  ['erratum for','논문 정정 공지입니다'],
+  ['corrected and republished in','정정 후 재출판된 판본이 있습니다'],
+  ['corrected and republished from','정정 후 재출판된 논문입니다']
+]);
+function citationAlerts(p) {
+  const out=new Map(), shown=new Set();
+  const normalize=s=>typeof s==='string'?s.trim().toLowerCase().replace(/\s+/g,' '):'';
+  function add(label,pmid,source,note) {
+    if (!label) return;
+    const id=(typeof pmid==='string' || typeof pmid==='number') && /^[1-9]\d{0,8}$/.test(String(pmid))?String(pmid):'';
+    const ref=typeof source==='string'?source.trim().slice(0,180):'';
+    // Older errata can lack an identifier. Match the issue and page across
+    // long and abbreviated publication dates without merging distinct errata.
+    const key=label+' '+(id || /;\s*(\d+\(\d+\):\w+)/.exec(ref)?.[1] || ref);
+    if (out.has(key)) return;
+    shown.add(label);
+    const description=[ref,id && 'PMID '+id].filter(Boolean).join(' · ');
+    out.set(key,'<p class="lit-notice"><strong class="lit-alert">'+esc(label)+'</strong>'+
+      (note?' '+esc(note):'')+(description?'<small>'+esc(description)+
+        (id?' '+sourceLink(nlmBase+id+'/','관련 기록 열기'):'')+'</small>':'')+'</p>');
+  }
+  const correction=evidence.corrections?.[p.pmid || p.id];
+  if (correction) add(linkedFlags.get('erratum in'),correction.pmid,correction.citation,correction.ko);
+  for (const ref of p.references || []) {
+    const type=normalize(ref?.reftype);
+    add(linkedFlags.get(type),ref?.pmid,ref?.refsource);
+  }
+  for (const type of p.types || []) {
+    const label=publicationFlags.get(normalize(type));
+    if (label && !shown.has(label)) add(label);
+  }
+  return [...out.values()].join('');
+}
 function cite(key) {
   const paper=evidence.papers[key];
-  return sourceLink(paperURL(key),esc(paper.author)+' · '+paper.date);
+  return sourceLink(paperURL(key),esc(paper.author)+' · '+paper.date)+
+    (evidence.corrections?.[paper.pmid]?' <strong class="lit-alert">정정 공지 있음</strong>':'');
 }
 function labelCaption(d) {
   const l=evidence.labels[d.id];
@@ -36455,7 +36547,7 @@ function references() {
     clinicalSource(tag)+(isSafetyTopic(tag)?'<div class="links">'+sourceLink('https://www.mentalhealth.go.kr/portal/main/index.do','국가정신건강정보포털 · 상담 안내')+'</div>':'')+(papers.length ? '<ol>'+papers.map(key=>{
       const p=evidence.papers[key];
       return '<li><b lang="en">'+esc(p.author)+' · '+esc(p.journal)+' · '+esc(p.date)+'</b><p lang="en">'+esc(p.title)+'</p>'+
-        sourceLink(paperURL(key),'PMID '+p.pmid)+'</li>';
+        sourceLink(paperURL(key),'PMID '+p.pmid)+citationAlerts(p)+'</li>';
     }).join('')+'</ol>':'')+
     '<div class="links">'+(tag ? literature(tag.terms,'질환·기전 문헌 검색') : '')+
     selected.map(d=>labelLink(d)).join('')+'<button data-about="sources">자료 범위와 한계 '+icon('chevron')+'</button></div></section>';
@@ -36508,7 +36600,8 @@ function parseArticles(summary,ids) {
     return [{id,title:record.title,date:record.pubdate,
       journal:record.source || record.fulljournalname,
       author:authors.slice(0,3).map(a=>a.name).filter(Boolean).join(', ')+(authors.length>3?' et al.':''),
-      types:Array.isArray(record.pubtype)?record.pubtype.filter(s=>s!=='Journal Article'):[]}];
+      types:Array.isArray(record.pubtype)?record.pubtype.filter(s=>typeof s==='string' && s!=='Journal Article'):[],
+      references:Array.isArray(record.references)?record.references:[]}];
   });
 }
 function pubMedDialog() {
@@ -36581,7 +36674,7 @@ function pubMedDialog() {
       output.innerHTML='<p class="subtext">관련도 상위 '+papers.length+'건 · 검색 결과 자체가 위 해설을 뒷받침한다는 뜻은 아닙니다.</p>'+
         papers.map(p=>'<article class="citation"><h3 lang="en">'+esc(p.title)+'</h3>'+
           '<p>'+esc([p.author,p.journal,p.date,'PMID '+p.id].filter(Boolean).join(' · '))+'</p><b>'+esc(p.types.join(' · '))+'</b>'+
-          '<div class="links">'+sourceLink('https://pubmed.ncbi.nlm.nih.gov/'+p.id+'/','PubMed에서 초록 확인')+'</div></article>').join('');
+          citationAlerts(p)+'<div class="links">'+sourceLink('https://pubmed.ncbi.nlm.nih.gov/'+p.id+'/','PubMed에서 초록 확인')+'</div></article>').join('');
     } catch {
       if (controller===task) output.textContent='PubMed에 연결하지 못했습니다. 인터넷 연결과 브라우저의 외부 접속 설정을 확인하거나 위의 ‘PubMed에서 열기’를 이용하세요.';
     } finally {
@@ -39902,7 +39995,7 @@ const roleView=(()=>{
     (share.checked && ['doctor','pharmacist'].includes(role))?observation():[]};
 })();
 
-const reportVersion='0.1.11';
+const reportVersion='0.1.12';
 // The worker receives only the blocks selected for this audience. Both
 // languages are constructed synchronously from the same case and evidence.
 function reportSnapshot() {
@@ -40359,7 +40452,14 @@ function reportContent(snapshot,lang) {
         'Bibliographic data from the U.S. National Library of Medicine (NLM). This selection may be incomplete or out of date.'));
       table(['PMID',T('관련 문헌','Selected literature')],[20,80],[...citations].map(key=>{
         const p=evidence.papers[key];
-        return [p.pmid,p.title+'\n'+[p.author,p.journal,p.date].filter(Boolean).join(' · ')];
+        const correction=evidence.corrections?.[p.pmid];
+        const lines=[p.title,[p.author,p.journal,p.date].filter(Boolean).join(' · ')];
+        if (correction) {
+          lines.push([T('정정 공지','Published correction'),correction.citation,
+            correction.pmid && 'PMID '+correction.pmid].filter(Boolean).join(' · '));
+          if (correction.ko) lines.push(T(correction.ko,correction.en));
+        }
+        return [p.pmid,lines.join('\n')];
       }));
     }
   }
