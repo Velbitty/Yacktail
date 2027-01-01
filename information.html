@@ -676,10 +676,23 @@ textarea{resize:vertical}
 .candidate b{font-weight:650}
 .candidate.urgent-tag b{font-weight:820}
 .candidate span{font-size:12.5px;font-weight:520;color:var(--pencil)}
+.candidate.word-tag,.chip.word-chip{min-width:0;max-width:100%;white-space:normal;text-align:left;overflow-wrap:anywhere;line-height:1.45;gap:7px}
+.candidate.word-tag input,.chip.word-chip svg{flex:none}
+.word-tag b,.word-chip b{min-width:0;word-break:keep-all;overflow-wrap:anywhere}
+.word-tag span,.word-chip small{flex:none;font-size:12px;font-weight:530;color:var(--pencil);max-width:46%;word-break:keep-all}
+.word-chip b{font-weight:650}
+#context-picked{width:100%;min-width:0;margin:9px 0 0;gap:6px}
+#context-picked .word-chip{display:inline-flex;align-items:center;margin:0;padding:6px 10px;font-size:14px}
+.draft-heading>span{text-align:right;min-width:0;word-break:keep-all;line-height:1.6}
+.draft-heading b{flex:none}
 .preview-warn,#draft-notice,#quick-help{background:var(--caution-bg);color:var(--caution);font-size:14px;font-weight:550;line-height:1.62;border-radius:10px;padding:10px 13px;margin-top:10px}
 .visit-caution{margin:0 0 16px;padding:12px 14px;font-size:14px;border-radius:10px}
 .visit-caution,#quick-help{margin-top:16px;font-weight:770;color:var(--danger);background:var(--alert-bg)}
 #change-help{margin-top:12px;text-align:left;font-size:14px;line-height:1.62}
+.wording-check{margin-top:12px;padding:12px 15px;border:1px solid var(--line);border-radius:12px;text-align:left;font-size:14px;line-height:1.6;background:var(--hover)}
+.wording-check b{display:block;color:var(--blue);font-weight:720;margin-bottom:3px}
+.wording-check small{display:block;margin-top:5px;font-size:13px;color:var(--pencil)}
+.meaning-check{border-inline-start:3px solid var(--blue);padding-inline-start:12px}
 #change-help a,.role-caution a{color:inherit;font-weight:770;text-decoration:underline}
 .no-match{margin-top:14px}
 .topic-nav{font-size:14px;margin-bottom:14px}
@@ -1896,7 +1909,7 @@ body.guide{padding:0 env(safe-area-inset-right) env(safe-area-inset-bottom) env(
   <path d="M35 1.8q.5 6 5.2 6.7Q35.6 9 35 15q-.8-5.9-5.4-6.5Q34 7.7 35 1.8Z" fill="currentColor" stroke-width="1.6"/>
   <path d="M30 29.8v8m-4-4h8" stroke-width="2.6"/>
 </svg>
-Yacktail<small>v0.1.18</small></a>
+Yacktail<small>v0.1.19</small></a>
     <h1>약테일 도움말</h1>
     <div class="tools"><a class="help-return" href="./index.html"><span>앱으로<span class="help-back-label"> 돌아가기</span></span><svg class="i" aria-hidden="true"><use href="#arrow"/></svg></a><div class="themes" role="radiogroup" aria-label="화면 테마"><button type="button" role="radio" data-theme-choice="system" aria-label="시스템 설정 따름" title="시스템 설정 따름" aria-checked="false"><svg class="i" aria-hidden="true"><use href="#auto"/></svg></button><button type="button" role="radio" data-theme-choice="light" aria-label="밝게" title="밝게" aria-checked="false"><svg class="i" aria-hidden="true"><use href="#light"/></svg></button><button type="button" role="radio" data-theme-choice="dark" aria-label="어둡게" title="어둡게" aria-checked="false"><svg class="i" aria-hidden="true"><use href="#dark"/></svg></button></div></div>
   </div>
@@ -1935,12 +1948,15 @@ Yacktail<small>v0.1.18</small></a>
 <p>환자·보호자·의사·약사 모두 <b>문장 입력기</b>로 시작합니다. 약 이름이나 증상 태그로 찾으려면 오른쪽 <b>태그 입력기</b>를 누르세요. 입력 방식을 바꿨다가 돌아와도 쓰던 내용은 남아 있습니다. 초기화하면 두 칸이 모두 비워집니다.</p>
 <p>한국어 구문 분석기와 질문을 만드는 구문 생성기는 <a href="https://posty.yeon.at" target="_blank" rel="noopener noreferrer" referrerpolicy="no-referrer">Posty</a>에서 가져왔습니다. <a href="https://posty.yeon.at" target="_blank" rel="noopener noreferrer" referrerpolicy="no-referrer">Posty</a>는 개발자 본인이 만든 소설 집필 웹 앱입니다. Yacktail에서는 인용한 말과 직접 겪은 일, 다른 사람이 복용한 약과 본인이 복용한 약을 구분하는 데 사용합니다.</p>
 <p><b>문장 입력기</b>에 ‘두 시간 전 렉사프로 한 알을 먹었는데 자꾸 눈이 감겨요’처럼 적어 보세요. 약물과 증상 후보, 복용 표현과 시점을 한 번에 확인할 수 있습니다. 기본 모델 두 개는 약 31 MB이고 답변을 자세히 읽는 추가 모델은 약 27 MB입니다. 입력 문장은 서버로 보내지 않습니다.</p>
+<p><b>인식한 태그</b>에는 처음 한 말과 내가 쓴 답변에서 찾은 정보를 모아 보여 줍니다. ‘어제 집에서 머리가 아파서 약을 물과 함께 먹었어요’에서 <b>어제</b>는 언제, <b>집</b>은 어디서, <b>머리가 아파서</b>는 이유, <b>물과 함께</b>는 어떻게 먹었는지를 알려 줍니다. 같은 뜻으로 반복한 표현은 한 번만 표시합니다.</p>
+<p>증세, 시각과 지속 시간, 사람, 부위, 약물, 행동, 수량, 방법, 목적도 확인하세요. ‘두통이 심해서 진통제 두 통을 샀어요’라면 두통은 증상, 두 통은 구매한 수량입니다. 포장 수는 복용한 알약 수로 환산하지 않습니다. ‘먹고 나서’는 순서이고 ‘약 때문인 것 같아요’는 발화자가 추측한 원인입니다. 문진 질문에만 등장하는 내용은 제외합니다. 주어 후보나 부정, 인용, 다른 사람의 말, 불확실한 표현은 먼저 확인한 뒤 선택하세요. 체크한 문맥 태그는 결과와 일반 보고서에 표시되며 약물 기록과 안전 판단에는 쓰지 않습니다.</p>
 <p>“체했어요”라고 쓰면 환자 엔진이 표현을 찾고 의사 엔진이 <b>소화불량</b>이라는 주제로 정리합니다. 결과의 <b>태그 근거 보기</b>를 열면 어떤 말에서 나온 태그인지 볼 수 있어요. “어머니가 체했어요”처럼 다른 사람의 증상이나 부정한 내용은 본인의 현재 증상과 구분합니다.</p>
 <p>‘문맥 추정’은 문장에서 짐작한 검색 주제입니다. 첫 발화와 내 답변은 각각 1,200자까지 입력할 수 있습니다. 긴 글도 약 이름과 위험 표현은 끝까지 확인하지만 전체 문맥을 처리하기 어려우면 상세 분석을 보류합니다. 과거 경험, 부정 표현, 다른 사람 이야기는 잘못 구분할 수 있습니다. 체크된 항목과 복용 기록을 검토한 뒤 <b>분석하기</b>를 누르세요. 새 문장으로 분석하면 이전 분석과 기록이 교체됩니다.</p>
 <p>‘에이스’처럼 간식과 약 이름이 겹치면 제품을 직접 확인하기 전까지 약에서 제외합니다. ‘이지엔6’의 6은 제품명에 들어가는 숫자입니다. ‘이지엔 6캅셀’처럼 수량으로도 읽힐 때는 두 가지를 나누어 확인합니다. 포장에 적힌 한 단위의 함량과 실제 복용량은 다릅니다.</p>
 </section>
 <section class="help-entry" id="help-tags">
 <h3 tabindex="-1">태그 검색과 복용 기록</h3>
+<p>문장에 ‘어제 밤 10시’처럼 날짜와 시각을 함께 적으면 복용 기록에 두 표현을 함께 남깁니다. ‘9시 반 알’은 9시에 반 알, ‘9시 반에 반 알’은 9시 30분에 반 알로 읽습니다. 의도한 뜻과 맞는지 <b>기록 수정</b>에서 확인하세요. ‘어젯밤 열 시쯤’처럼 대략적인 시각을 적으면 ‘쯤’을 유지하고 정확한 간격을 계산하지 않습니다. 날짜 없이 밤 11시와 새벽 1시만 적으면 순서를 유지하고 두 시각의 간격은 계산하지 않습니다.</p>
 <ol><li>오른쪽 <b>태그 입력기</b>에서 성분명, 제품명, 영문명이나 한글 초성을 입력합니다. 이름 일부만 입력했다면 제안 목록에서 정확한 성분을 고르세요.</li>
 <li><b>타이레놀 #편두통</b>처럼 증상·질환 태그를 하나 붙이면 관찰된 효과와 가능한 이유, 근거의 한계를 나누어 읽을 수 있습니다.</li>
 <li>여러 약물은 쉼표로 나누고, 복용 시점과 정 수는 약 이름 옆에 적습니다. ‘2시간 전 타이레놀 1정, 1시간 전 이부프로펜 1정’은 입력 형식을 보여 주는 가상 기록입니다. 병용 또는 복용 방법을 권하는 예시가 아닙니다.</li>
@@ -2028,6 +2044,9 @@ Yacktail<small>v0.1.18</small></a>
 <section class="help-section"><h2 tabindex="-1">진료 전 준비</h2>
 <section class="help-entry" id="help-questions">
 <h3 tabindex="-1">진료 질문과 내 답변</h3>
+<p><b>뜻을 확인하는 질문</b>은 답변에서 해석이 갈릴 수 있는 부분을 한 번 더 묻습니다. 예를 들어 밤 아홉 시에 누워 새벽 두 시에 잠들었다면 “그 사이에 잠깐씩 잠이 들었다 깨기도 했나요, 내내 깨어 있었나요?”라고 물을 수 있어요. 두 시각을 다시 적을 필요는 없습니다.</p>
+<p><b>같은 표현이 여러 번 나왔어요</b>라는 문구는 반복된 말이나 중언부언하는 양상을 확인하자는 뜻입니다. 긴장과 피로, 말버릇, 음성 인식 오류도 살펴보세요. 반복이나 말 고침만으로 질환을 판단하지 않습니다. 갑자기 말이 어눌해지거나 다른 사람의 말을 이해하기 어렵거나, 방금 들은 답을 기억하지 못하며 같은 질문을 반복하면 바로 <a href="tel:119">119</a>에 연락하세요.</p>
+<p>“눈에 투명한 물체가 떠다녀요” 다음에 “백혈구일 수도 있잖아”라고 답하면 두 가지 가능성을 비교합니다. 푸른 하늘에서 빠르게 움직이는 작은 빛점은 망막 모세혈관 속 백혈구와 관련된 <b>청색시야 내시현상</b>일 수 있습니다. 시선을 멈춰도 천천히 흘러가는 반투명한 실은 <b>유리체 부유물</b>일 수 있습니다. 이 설명으로 백혈구 수나 눈의 건강 상태를 알 수는 없습니다. 처음 보이거나 갑자기 늘면 오늘 안에 안과 진료를 받으세요. 섬광, 커튼처럼 가려지는 시야, 시력 저하가 동반되면 즉시 응급 진료를 받으세요.</p>
 <p>첫 문장 다음에 의사에게 실제로 들은 질문을 적거나 <b>질문 만들기</b>를 누르세요. 먼저 실제로 말씀하신 내용을 바탕으로 Posty 구문 생성기로 질문을 만듭니다. 단서가 한 가지뿐이면 기본 960문항에서, 거기에 맞는 주제가 없을 때는 기존 698문항에서 해당하는 질문만 찾습니다. 답변이 들어오면 다시 문맥에서 질문을 만듭니다. <b>다른 질문</b>과 <b>이전 질문</b>으로 살펴볼 수 있습니다. 응급 안내가 필요하거나 문맥이 부족하면 질문을 생략할 수 있습니다.</p>
 <p>“글씨를 쓸 때 왼손이 떨려요”라고 적으면 글씨를 쓰기 시작할 때부터 떨리는지 묻습니다. “10분쯤 쓰면 떨리기 시작해요”라고 답하면 쓰기를 멈춘 뒤에도 떨리는지 물어봅니다. <b>다른 추가 질문</b>을 눌러도 직접 입력한 대화는 그대로이고, 진료 메모에 표시되는 예시만 바뀝니다.</p>
 <p>질문에만 나온 약이나 증상은 복용 기록에 추가하지 않습니다. 답변을 적은 뒤 첫 문장을 수정하면 이전 대화와 연결할지 다시 확인합니다. 문답으로 약효나 플라시보 효과를 판별할 수 없습니다.</p>
@@ -2039,7 +2058,7 @@ Yacktail<small>v0.1.18</small></a>
 </section>
 <section class="help-entry" id="help-causality">
 <h3 tabindex="-1">관찰, 가설과 인과관계</h3>
-<p>“약을 먹고 나서 아팠다”에서는 복용 뒤 통증을 느꼈다는 사실을 보고했습니다. ‘중립’은 약 때문인지에 대한 의견을 밝히지 않았다는 뜻입니다. 증상의 심각도와는 관계가 없습니다. “약 때문인 것 같다”는 본인의 추측입니다. <b>앱이 제시한 가설</b>은 별도로 표시합니다.</p>
+<p>“약을 먹고 나서 아팠다”에서는 복용 뒤 통증을 느꼈다는 사실을 보고했습니다. 그래서 약과의 인과관계에는 ‘시간 순서만 확인’이라고 표시합니다. 증상의 심각도와는 관계가 없습니다. “약 때문인 것 같다”는 본인의 추측입니다. <b>앱이 제시한 가설</b>은 별도로 표시합니다.</p>
 <p>가상 진료 예시에는 증상이 있을 때 주의할 행동, 진료 때 확인할 사항과 진료과가 나옵니다. 의료진에게 보여 줄 메모를 편집하고 복사할 수 있습니다. 복사한 내용은 기기의 클립보드에 남을 수 있습니다.</p>
 </section>
 <section class="help-entry" id="help-interpret">
@@ -2116,6 +2135,8 @@ Yacktail<small>v0.1.18</small></a>
 </section>
 <section class="help-entry" id="help-language">
 <h3 tabindex="-1">Posty와 E5가 대화를 읽는 방식</h3>
+<p>별도 모델 두 개가 질문과 답변을 읽고 확인할 주제를 고릅니다. 하나는 뜻을 풀이한 문장도 학습했고 다른 하나는 그 문장을 보지 않고 훈련했습니다. 두 모델이 일치하고 답변에 단서가 뚜렷한 경우에만 추가 질문을 검토합니다. 실제 사용 중에는 두 모델 모두 해석 정답이나 다른 사람의 답변을 받지 않습니다.</p>
+<p>반복을 정리할 때는 해석용 사본에서만 똑같이 되풀이된 부분을 줄입니다. 입력한 답변과 정정 내용은 문진 기록에 남습니다. 응급 판단과 복용 기록에는 줄이기 전 내용을 사용합니다. 너무 길거나 뜻을 구분하기 어려운 답변은 상세 해석이 생략될 수 있습니다.</p>
 <p>개발자가 만든 Posty의 한국어 트랜스포머를 원고 1,728편으로 추가 학습했습니다. 문장과 어휘를 나누고 구문, 표현 빈도, 시간 순서, 장소와 신체 부위 등을 읽습니다. <b>문장에서 찾은 단서</b>에서 복용 전은 0, 복용 후는 1로 표시합니다. 시점을 모르면 두 번호 모두 생략합니다.</p>
 <p>Hugging Face에서 제공하는 <b>multilingual-e5-small</b>은 발화, 질문, 답변을 각각 숫자 384개로 표현합니다. 이 모델 본체는 고정하고 Posty 등에서 추출한 단서를 함께 넣어 가상 사례의 주제를 고르는 부분을 학습했습니다. 분석은 기기 안에서 실행합니다. 이 점수로 약물·용량을 정하거나 응급 여부를 판단하지 않습니다.</p>
 <p>가상 사례를 다섯 그룹으로 나눠 한 그룹씩 학습에서 제외하고 평가했습니다. 리포트에서 기준 주제를 찾은 항목 중 답변 후 해석은 1,247건 중 743건(59.6%), 진료가 필요한 이유는 1,362건 중 926건(68.0%)에서 첫 번째로 고른 주제가 일치했습니다. 이 수치로 진단 정확도나 실제 진료의 안전성을 판단할 수 없습니다.</p>
@@ -2227,7 +2248,7 @@ Yacktail<small>v0.1.18</small></a>
 <section class="help-entry" id="help-essay-cause">
 <h3 tabindex="-1">시간의 순서와 원인의 거리</h3>
 <p>“약을 먹고 나서 아팠어요”에는 복용과 통증이 있고 그 순서가 있습니다. “약 때문에 아픈 것 같아요”에는 당사자의 해석이 한 가지 더 있습니다. 저는 두 문장에 서로 다른 자리를 주고 싶었습니다. 앞의 말에는 관찰을, 뒤의 말에는 당사자가 추측한 원인도 남깁니다.</p>
-<p>이때 ‘중립’은 화자가 원인을 따로 밝히지 않았다는 뜻입니다. 통증의 정도나 도움을 구할 필요성과는 무관합니다. 이어서 “약을 먹기 전에도 같은 통증이 있었나요?”라고 묻는 이유도 여기에 있습니다. 질문 하나로 시간 순서가 더 분명해지고, 처음 세운 가설을 고칠 기회가 생깁니다.</p>
+<p>이때 ‘시간 순서만 확인’은 화자가 원인을 따로 밝히지 않았다는 뜻입니다. 통증의 정도나 도움을 구할 필요성과는 무관합니다. 이어서 “약을 먹기 전에도 같은 통증이 있었나요?”라고 묻는 이유도 여기에 있습니다. 질문 하나로 시간 순서가 더 분명해지고, 처음 세운 가설을 고칠 기회가 생깁니다.</p>
 </section><section class="help-entry" id="help-essay-language">
 <h3 tabindex="-1">소설 집필 도구를 문진에 가져온 이유</h3>
 <p>제가 만든 소설 집필 웹 앱 <a href="https://posty.yeon.at" target="_blank" rel="noopener noreferrer">Posty</a>에서는 따옴표 안팎의 화자와 시간의 이동이 중요합니다. 진료실에서도 “어머니가 약을 드시고 저는 밤을 샜어요”를 한 사람의 복용 이력으로 합치면 문장 전체의 뜻이 달라집니다.</p>
@@ -2247,6 +2268,7 @@ Yacktail<small>v0.1.18</small></a>
 <p>역할마다 따로 학습한 점수는 입력과 관련 있는 확인 질문의 순서를 정하는 데 씁니다. 의사는 복용 전후의 변화, 약사는 약 봉투에 적힌 제품과 성분을 먼저 살핍니다. 제품 정보는 식약처 품목 자료와 대조합니다. 가상 사례의 주제 일치율로 진단 정확도나 응급 대응 성능을 판단할 수 없습니다.</p>
 </section><section class="help-entry" id="help-essay-safety">
 <h3 tabindex="-1">안전 안내는 왜 따로 두는가</h3>
+<p>저는 “말이 길어졌다”는 관찰과 “갑자기 말을 이해할 수 없게 됐다”는 변화를 구분합니다. 같은 말을 세 번 한 이유가 긴장 때문인지, 음성 인식기가 세 번 받아쓴 것인지 앱은 알 수 없습니다. 그래서 평소와 다른지 먼저 묻습니다. 반면 방금 들은 답을 기억하지 못하는 변화가 갑자기 나타나면 해석 모델의 판단을 기다리지 않고 응급 안내를 표시합니다.</p>
 <p>과량 복용이 의심되는 문장에서 다음 질문을 잘 만드는 동안 신고가 늦어질 수 있습니다. 약테일은 문맥 모델의 점수와 별개로 위험 표현을 살피며, 화면에 연락처를 먼저 표시합니다. 합성 음성이 느리거나 연결이 끊겨도 연락처는 보여야 합니다.</p>
 <p>규칙도 놓치는 표현이 있습니다. “호흡 곤란”이라는 단어가 없어도 “숨을 못 쉬겠어요”라고 말할 수 있습니다. 반대로 “숨이 차지는 않으세요?”는 질문입니다. 저는 새 표현을 추가할 때 부정문, 인용문과 다른 사람의 이야기도 함께 비교합니다. 경고가 없다는 이유로 안심해서는 안 됩니다.</p>
 </section><section class="help-entry" id="help-essay-local">
@@ -2262,7 +2284,7 @@ Yacktail<small>v0.1.18</small></a>
 </div>
 
 </main>
-<footer class="help-footer"><span>Yacktail v0.1.18</span><a href="./OFL.txt">서체 라이선스</a><a href="./E5-MIT.txt">E5 라이선스</a><a href="./dictation-NOTICES.txt">음성 인식</a><a href="./voice-NOTICES.txt">음성 합성</a></footer>
+<footer class="help-footer"><span>Yacktail v0.1.19</span><a href="./OFL.txt">서체 라이선스</a><a href="./E5-MIT.txt">E5 라이선스</a><a href="./dictation-NOTICES.txt">음성 인식</a><a href="./voice-NOTICES.txt">음성 합성</a></footer>
 <dialog id="usage-info" aria-labelledby="usage-title">
   <div class="dialog-head">
     <h2 id="usage-title">복약 설명과 복약 지도</h2>
