@@ -6,6 +6,7 @@
   const supported=window.isSecureContext && 'serviceWorker' in navigator;
   const installed=()=>matchMedia('(display-mode: standalone)').matches || navigator.standalone;
   const scope=new URL('./',location.href).href;
+  const pageView=recovery?updateView({el,scope,supported}):null;
   const version=el('home')?.querySelector('small').textContent.slice(1);
   let promptEvent,registration,latest,active,ready,progress,issue='';
   let checking=false,applying=false,confirmed=false,manual=false,reloadNeeded=false;
@@ -16,11 +17,14 @@
   // A worker can finish install before its optional metadata reply arrives.
   // Trust only an installed waiting worker whose exact script is pinned to
   // the release just fetched. sw.js already verified its pin and every file.
-  function verifiedWaiting(worker) {
-    if (!worker || worker.state!=='installed' || worker!==registration?.waiting || !valid(latest)) return null;
+  function pinned(worker,info) {
+    if (!worker || !valid(info)) return false;
     const expected=new URL('sw.js',scope);
-    expected.searchParams.set('release',latest.release);
-    if (worker.scriptURL!==expected.href) return null;
+    expected.searchParams.set('release',info.release);
+    return worker.scriptURL===expected.href;
+  }
+  function verifiedWaiting(worker) {
+    if (worker?.state!=='installed' || worker!==registration?.waiting || !pinned(worker,latest)) return null;
     return {version:latest.version,release:latest.release};
   }
   const valid=info=>/^\d+\.\d+\.\d+$/.test(info?.version) && /^[0-9a-f]{16}$/.test(info?.release);
@@ -50,7 +54,7 @@
     const apply=waiting() || reloadNeeded;
     const fetching=(registration?.installing || (registration?.waiting && !waiting() && !issue)) && !apply;
     const busy=applying || checking || !!fetching;
-    const next=ready?.version || latest?.version;
+    const next=ready?.version || (fetching && progress?.version) || latest?.version;
     if (!recovery) {
       const title=apply?'업데이트':installed()?'앱 정보':'앱 설치';
       open.querySelector('span').textContent=title;
@@ -59,6 +63,10 @@
     }
     const state=el('install-state');
     if (!state) return;
+    if (pageView) {
+      pageView({active,latest,ready,busy,apply,applying,fetching:!!fetching,checking,issue,running:running(),progress});
+      return;
+    }
     const installedVersion=active?.version || version;
     el('install-version').textContent=[
       version?'이 창 v'+version:installedVersion?'설치된 버전 v'+installedVersion:'',
@@ -75,7 +83,7 @@
       fetching || (checking && next && active?.release!==latest?.release)?
         (newer?'새 버전 v'+next+' 준비 중':'오프라인 파일을 준비하고 있습니다.')+amount+asset:
       checking?'서버에서 최신 버전을 확인하고 있습니다.':
-      running()?(manual || recovery?'최신 버전'+(installedVersion?' v'+installedVersion:'')+' · ':'')+'오프라인 실행 준비 완료':
+      running()?(manual?'최신 버전'+(installedVersion?' v'+installedVersion:'')+' · ':'')+'오프라인 실행 준비 완료':
       '오프라인 파일을 준비하고 있습니다.';
     const bar=el('install-progress');
     bar.hidden=!busy || !!issue;
@@ -89,11 +97,8 @@
     button.hidden=!apply;
     button.disabled=busy;
     button.textContent=confirmed?'기록 지우고 적용':reloadNeeded?'새 버전으로 다시 열기':'새 버전 적용';
-    if (recovery) el('update-launch').hidden=apply || (busy && !issue);
-    else {
-      el('install-warning').hidden=!confirmed;
-      el('install-confirm').hidden=!promptEvent || installed() || apply;
-    }
+    el('install-warning').hidden=!confirmed;
+    el('install-confirm').hidden=!promptEvent || installed() || apply;
   }
   function currentController() {
     const worker=navigator.serviceWorker.controller;
@@ -115,6 +120,18 @@
   function watch(worker) {
     if (!worker || seen.has(worker)) return;
     seen.add(worker);
+    // Another window (including update.html) may start a different build
+    // after this window saw a failed deployment. Re-check the server pin
+    // once for that worker, without starting another installation.
+    if (worker===registration.installing && !pinned(worker,latest) && running()) {
+      fetchRelease().then(info=>{
+        if ((worker!==registration.installing && worker!==registration.waiting) || !pinned(worker,info)) return;
+        latest=info;
+        issue='';
+        if (worker===registration.waiting) refresh();
+        else paint();
+      }).catch(()=>{ /* The worker can still supply verified metadata after install. */ });
+    }
     worker.addEventListener('statechange',()=>{
       const pin=new URL(worker.scriptURL).searchParams.get('release');
       if (worker.state==='redundant' && !registration.waiting && worker!==registration.active &&
@@ -193,7 +210,7 @@
     }
   }
   function openUpdatedApp() {
-    if (recovery) location.replace(scope);
+    if (recovery) location.replace(el('update-back').href);
     else location.reload();
   }
   async function apply() {
@@ -238,7 +255,10 @@
     el('install-apply').onclick=apply;
     paint();
   }
-  if (recovery) controls();
+  if (recovery) {
+    window.addEventListener('offline',paint);
+    controls();
+  }
   else {
     open.hidden=false;
     open.onclick=()=>{
@@ -266,9 +286,9 @@
   }
   if (!supported) return;
   navigator.serviceWorker.addEventListener('message',e=>{
-    if (!e.source?.scriptURL || !e.source.scriptURL.startsWith(scope+'sw.js')) return;
     const data=e.data;
-    if (!valid(data) || (latest && data.release!==latest.release)) return;
+    if (!pinned(e.source,data)) return;
+    if (latest && data.release!==latest.release && e.source!==registration?.installing) return;
     if (data.type==='YACKTAIL_PROGRESS') {
       progress=data;issue='';
       if (data.completed===data.total) {
