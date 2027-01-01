@@ -3033,6 +3033,7 @@ THE SOFTWARE IS PROVIDED &quot;AS IS&quot;, WITHOUT WARRANTY OF ANY KIND, EXPRES
 <p><b>문장 입력기</b>에 ‘두 시간 전 렉사프로 한 알을 먹었는데 자꾸 눈이 감겨요’처럼 적어 보세요. 약물과 증상 후보, 복용 표현과 시점을 한 번에 확인할 수 있습니다. 기본 모델 두 개는 약 31 MB이고 답변을 자세히 읽는 추가 모델은 약 27 MB입니다. 입력 문장은 서버로 보내지 않습니다.</p>
 <p><b>인식한 태그</b>에는 처음 한 말과 내가 쓴 답변에서 찾은 정보를 모아 보여 줍니다. ‘어제 집에서 머리가 아파서 약을 물과 함께 먹었어요’에서 <b>어제</b>는 언제, <b>집</b>은 어디서, <b>머리가 아파서</b>는 이유, <b>물과 함께</b>는 어떻게 먹었는지를 알려 줍니다. 같은 뜻으로 반복한 표현은 한 번만 표시합니다.</p>
 <p>증세, 시각과 지속 시간, 사람, 부위, 약물, 행동, 수량, 방법, 목적도 확인하세요. ‘두통이 심해서 진통제 두 통을 샀어요’라면 두통은 증상, 두 통은 구매한 수량입니다. 포장 수는 복용한 알약 수로 환산하지 않습니다. ‘먹고 나서’는 순서이고 ‘약 때문인 것 같아요’는 발화자가 추측한 원인입니다. 문진 질문에만 등장하는 내용은 제외합니다. 주어 후보나 부정, 인용, 다른 사람의 말, 불확실한 표현은 먼저 확인한 뒤 선택하세요. 체크한 문맥 태그는 결과와 일반 보고서에 표시되며 약물 기록과 안전 판단에는 쓰지 않습니다.</p>
+<p>‘반 알 먹었어요. 아, 반 알이 아니라 한 알이었어요’처럼 수량을 정정하면 앞의 수량은 <b>정정 확인</b>으로 표시됩니다. 복용 기록에 남기려면 약 이름 아래 <b>기록 수정</b>을 열어 수량을 확인한 뒤 <b>복용 기록에도 반영</b>을 선택하세요. 태그를 눌러도 수량은 자동으로 바뀌지 않습니다.</p>
 <p>“체했어요”라고 쓰면 환자 엔진이 표현을 찾고 의사 엔진이 <b>소화불량</b>이라는 주제로 정리합니다. 결과의 <b>태그 근거 보기</b>를 열면 어떤 말에서 나온 태그인지 볼 수 있어요. “어머니가 체했어요”처럼 다른 사람의 증상이나 부정한 내용은 본인의 현재 증상과 구분합니다.</p>
 <p>‘문맥 추정’은 문장에서 짐작한 검색 주제입니다. 첫 발화와 내 답변은 각각 1,200자까지 입력할 수 있습니다. 긴 글도 약 이름과 위험 표현은 끝까지 확인하지만 전체 문맥을 처리하기 어려우면 상세 분석을 보류합니다. 과거 경험, 부정 표현, 다른 사람 이야기는 잘못 구분할 수 있습니다. 체크된 항목과 복용 기록을 검토한 뒤 <b>분석하기</b>를 누르세요. 새 문장으로 분석하면 이전 분석과 기록이 교체됩니다.</p>
 <p>‘에이스’처럼 간식과 약 이름이 겹치면 제품을 직접 확인하기 전까지 약에서 제외합니다. ‘이지엔6’의 6은 제품명에 들어가는 숫자입니다. ‘이지엔 6캅셀’처럼 수량으로도 읽힐 때는 두 가지를 나누어 확인합니다. 포장에 적힌 한 단위의 함량과 실제 복용량은 다릅니다.</p>
@@ -31733,6 +31734,63 @@ const useClues=(()=>{
   return {review,trouble,describesSkip,previous,listedContext,emergency,supplyObject,draftWarning,missingObject,explicitTopic,note,hasFrequency:text=>day.test(clear(text))};
 })();
 
+// Read self-corrections before clause splitting. The original value may be
+// in a preceding sentence or turn. A replacement is a phrase to review,
+// never permission to calculate a dose or create a second administration.
+const quantityReview=(()=>{
+  const warning='수량이나 함량을 정정해 자동 기록을 보류했어요. 기록 수정에서 확인한 값을 입력해 주세요.';
+  const cue=/(?:아니|아닌|아뇨|아냐|정정|말고|잘못\s*(?:말|적|얘기)|다시\s*(?:보니|생각)|착각했)/u;
+  const letter=/[“”‘’「」『』"']/u;
+  const other=/(?:엄마|아빠|동생|어머니|아버지|친구|가족|아이|남편|아내|선생님|약사|의사)(?:께서|이|가|는|은)|라고\s*(?:했|하|들)|예문|예시/u;
+  function key(s) {
+    return s.toLowerCase().replace(/\s+/gu,'').replace(/^(?:열한|열두|하나|한|둘|두|세|네|다섯|여섯|일곱|여덟|아홉|열|반)/u,
+      w=>numberWords[w]).replace(/(?:알|정)(?=반?$)/u,'알').replace(/밀리그[램람]$/u,'mg').replace(/(?:마이크로그[램람]|μg)$/u,'mcg');
+  }
+  function find(text) {
+    const rows=[];
+    if (!cue.test(text)) return rows;
+    for (const [field,kind,rx] of [['units','amount',countRegex],['strength','strength',strengthRegex]]) {
+      let last,prior;
+      for (const m of text.matchAll(rx)) {
+        const at=m.index,end=at+m[0].length;
+        if (field==='units' && /(?:정(?:도|말|신|상|리|해|확|맥|지|보|의|했)|알(?:고|려|더|지|겠|았|아|기))/u.test(text.slice(at,end+1))) continue;
+        const before=text.slice(Math.max(0,at-60),at);
+        const after=text.slice(end,end+54).split(/[.!。！\n]/u)[0];
+        const pair=last && text.slice(last.end,at).match(/^\s*(?:이|가|은|는|을|를)?\s*(?:(?:먹은|복용한|삼킨)\s*(?:게|건|것이|거)?\s*)?(?:아니라|아니고|아닌|말고)[\s,，]*(?:실은|사실은|정확히는)?\s*$/u);
+        const short=before.match(/(?:^|[.!。,\n，]\s*|(?:어요|네요|습니다|는데)\s+)(?:아[,\s]+)?(?:아니(?:요|구나|네요)?|아뇨|아냐|정정(?:할게요|합니다)?|(?:제가\s*)?(?:잘못\s*(?:말|적|얘기)했어요|착각했어요)|다시\s*(?:보니|생각해\s*보니))[\s,.，。!]+(?:실은|사실은|정확히는)?\s*$/u);
+        const current={at,end,value:key(m[0])};
+        if (pair || short) {
+          const start=pair?last.at:at-short[0].length;
+          const prefix=text.slice(0,start).split(/[.!?。！？\n]/u).at(-1);
+          const local=prefix+text.slice(start,end)+after;
+          const earlier=pair?prior:last;
+          const bridge=text.slice(earlier?.end||0,start);
+          // “어제 한 알, 오늘은 한 알이 아니라 두 알” and two
+          // separately named products are distinct statements.
+          const separate=/(?:오늘|어제|내일|아침|저녁|점심|오전|오후|이번|다음|그날|다시|이후|부터|뒤에|추가로)(?:에는|에도|은|는|도|에)?\s*$/u.test(prefix) ||
+            /(?:시간|분)\s*(?:뒤|후)|(?:다음|이번)\s*(?:복용|투약)|(?:새로|따로)\s*(?:산|먹은)/u.test(bridge) ||
+            (!!earlier && scanQuestion(bridge).some(h=>h.drug));
+          if (!separate && !letter.test(local) && !other.test(local) && !/[?？]|먹어도|먹으면|먹을까|사려고|구매|남았|처방받|추가로/u.test(after) &&
+              !/(?:얼마|맞나|인가요|일까요|일까|있나요|가능한가|먹을|먹어야|드셨|먹었대|라고)/u.test(after)) {
+            rows.push({field,kind,at,oldAt:pair?last.at:-1,previous:pair?last.value:'',start,earlier:earlier?.at});
+          }
+        }
+        prior=last;last=current;
+      }
+    }
+    return rows.sort((a,b)=>a.at-b.at);
+  }
+  function affected(change,value) {
+    return !!value && (!change.previous || change.previous===key(value));
+  }
+  function hold(row,field) {
+    row.record[field]='';
+    row.log=false;
+    row.revised=true;
+    if (!row.warning?.includes(warning)) row.warning=[row.warning,warning].filter(Boolean).join(' ');
+  }
+  return Object.freeze({find,affected,hold,warning});
+})();
 function readFields(text) {
   const strengths=[...text.matchAll(strengthRegex)];
   const noStrength=text.replace(strengthRegex,' ');
@@ -32065,6 +32123,7 @@ function parseIntent(input, splitMode=false) {
   if (dosageRequest) warnings.push('몇 알을 언제 복용할지 또는 추가 복용이 가능한지는 이 앱에서 결정할 수 없습니다. 포장과 처방전을 가지고 의사·약사에게 확인하세요.');
   if (!splitMode && !focus && distinctTags.length>1) warnings.push('증상 태그가 여러 개여서 자동 선택하지 않았습니다. 분석할 태그를 하나 선택하세요.');
   const records=[],excluded=[],mentions=[];
+  const revisions=quantityReview.find(text);
   let ambiguous=false,uncertainTime=false;
   // A comma/plus delimits a separate statement. Do not borrow a strength,
   // count or time from an unmatched medication in an adjacent statement.
@@ -32115,6 +32174,25 @@ function parseIntent(input, splitMode=false) {
         const additional=hit?.drug===name.drug && /말고\s*$/u.test(right) && additionalMedicine(text.slice(hit.end,hit.end+40));
         mentions.push({quoted,combination:name.combination,drug:name.drug,product:clause.slice(name.start,name.end),left,right,record,blank,prefix,correction,additional});
       }
+    }
+  }
+  if (revisions.length) {
+    // Work backwards from the correction to its adjacent medication. A
+    // later, separately named dose must not change an earlier one.
+    const held=new Set();
+    for (const change of revisions) {
+      const index=names.findLastIndex(h=>h.start<change.at);
+      if (index<0) continue;
+      const mention=mentions[index];
+      const record=splitMode?mention?.record:records.findLast(r=>r.id===names[index].drug.id);
+      if (!record || mention?.quoted || !quantityReview.affected(change,record[change.field])) continue;
+      if (mention) mention.revised=true;
+      record[change.field]='';
+      held.add(record);
+    }
+    if (held.size) {
+      for (let i=records.length-1;i>=0;i--) if (held.has(records[i])) records.splice(i,1);
+      if (!splitMode) warnings.push(quantityReview.warning);
     }
   }
   if (!splitMode && new Set(names.map(n=>n.drug)).size<names.length) {
@@ -32621,10 +32699,11 @@ function splitDrugs(intent,net) {
     if (blank || conflict) next.strength='';
     if (record.time && (/(?:지금|방금)/u.test(record.time) && !left.includes(record.time) && /(?:먹고|먹은|복용후|삼킨)/u.test(right.replace(/\s/g,'')))) next.time='';
     const warning=m.correction?'정정한 표현이 있어 이 약의 복용 기록을 보류했어요. 복용한 사람과 사실 여부를 확인하세요.':
+      m.revised?quantityReview.warning:
       conflict ? '입력한 함량과 제품 표시가 달라요. 포장을 확인하세요.' :
       blank ? '시각이나 수량을 약 하나에 연결하기 어려워 기록을 보류했어요.' : '';
     return {drug,status,record:next,product,source:m.product,checked,warning,
-      log:status==='affirmed' && !blank && !conflict};
+      log:status==='affirmed' && !blank && !conflict && !m.revised};
   });
   // Shared predicates apply within an explicit coordination. Do not copy
   // quantities, dates or strengths across drugs, or turn synonyms into events.
@@ -40537,6 +40616,17 @@ function addInterview(draft,question,answer,generated,net,choices) {
     const replaced=single && named && !grammar.other && !grammar.reported && !grammar.conditional &&
       /(?:^정정|^아니요|^아뇨|^잘못말|^착각|말한게아니라|제가잘못말)/u.test(short);
     const unnamed=!lifestyle && denial && single && !reply.meds.length && !reply.listed?.length;
+    // An answer may correct just the quantity without naming the drug.
+    // Retain the drug and unaffected details, but never carry the disputed
+    // field (or an older manual check) into the reviewed history.
+    if (!lifestyle && !grammar.reported && !grammar.other && !grammar.conditional) {
+      for (const change of quantityReview.find(interview.answer)) {
+        for (const m of prior) {
+          if (named && !reply.meds.some(r=>r.drug===m.drug)) continue;
+          if (quantityReview.affected(change,m.record[change.field])) quantityReview.hold(m,change.field);
+        }
+      }
+    }
     for (const m of prior) {
       const same=reply.meds.find(n=>n.drug===m.drug);
       const explicit=correction || (unnamed || denial && same?.status==='negative'?'negative':'') ||
@@ -41453,6 +41543,9 @@ const wordTags=(()=>{
     const exact=new Set(),fields=new Set();
     for(const t of reply) {
       if (!personal.includes(t.kind) || ['other','reported','question','conditional','unsure'].includes(t.state)) continue;
+      // Medication quantities have a narrower scope. A question about a
+      // second medicine is not a correction to an earlier tablet count.
+      if (t.kind==='amount' && /(?:알|정|[캡캅][슐셀])/u.test(t.value) || t.kind==='strength') continue;
       if (t.state==='negative') exact.add(t.kind+'|'+fold(t.value));
       else if (t.state==='correction' || startsCorrection && ['amount','volume','strength','measure'].includes(t.kind))
         fields.add(t.kind);
@@ -41465,6 +41558,27 @@ const wordTags=(()=>{
       t.state='correction';
       t.checked=false;
       t.id+='|held';
+    }
+  }
+  function reviseAmounts(text,rows,prior=[],draft=null) {
+    if (!text) return;
+    const replyMeds=draft?.meds?.filter(t=>t.fromReply)||[];
+    for (const change of quantityReview.find(text.normalize('NFKC').trim())) {
+      if (change.earlier==null && replyMeds.length &&
+          !draft.meds.some(t=>!t.fromReply && replyMeds.some(m=>m.drug===t.drug))) continue;
+      const replacement=rows.find(t=>t.kind===change.kind && t.at===change.at);
+      if (!replacement || ['reported','other','question','conditional','planned','unsure'].includes(replacement.state)) continue;
+      const same=t=>t.kind===change.kind && quantityReview.affected(change,t.value);
+      const earlier=change.earlier!=null?rows.find(t=>t.at===change.earlier && same(t)):prior.findLast(same);
+      if (!earlier || !earlier.checked) continue;
+      earlier.state='correction';
+      earlier.checked=false;
+      earlier.id+='|held';
+      const withdrawn=rows.find(t=>t.at===change.oldAt && same(t));
+      if (withdrawn) {
+        withdrawn.checked=false;
+        withdrawn.state='correction';
+      }
     }
   }
   // One flat set in first-mention order. A repeated phrase can carry
@@ -41490,6 +41604,8 @@ const wordTags=(()=>{
   function collect(d,previous) {
     if (!d?.raw || d.tagOnly) return [];
     const opening=read(d,false),reply=read(d,true);
+    reviseAmounts(d.raw,opening);
+    reviseAmounts(d.interview?.answer,reply,opening,d);
     reconcile(opening,reply,d);
     const items=merge([...opening,...reply]);
     const selected=new Map();
