@@ -1561,6 +1561,52 @@ a[data-nlm]:not([href]) .i,.lit-preview a[data-nlm]:not([href]),.citation a[data
   .exchange-meds{padding-inline:11px}
 }
 
+/* Food and medicine review, using the prescription sheet palette */
+#med-shortcut #food-open{gap:5px;margin-inline:9px}
+#med-shortcut #food-open span{display:inline;color:inherit;margin:0;font-size:1.1em;font-weight:850}
+.add-row{flex-wrap:wrap}
+.food-chip{background:var(--green-bg);color:var(--green);border-color:transparent}
+.food-groups h3{font-size:15px;margin:20px 0 9px;color:var(--blue)}
+.food-groups .tag-grid{display:flex;gap:7px;flex-wrap:wrap}
+.food-groups .tag-option{min-height:38px;padding:7px 12px;line-height:1.35}
+#case-intent,#food-review{grid-column:1/-1;min-width:0;max-width:100%;font-size:14px;line-height:1.65;overflow-wrap:anywhere}
+#case-intent{display:flex;gap:6px 14px;flex-wrap:wrap;align-items:baseline;padding:13px 15px;border-radius:12px;background:var(--blue-bg);margin-top:10px}
+#case-intent b{color:var(--blue)}
+#case-intent span{flex:1 1 290px}
+#food-review{margin-top:12px;padding:16px 19px;border:1px solid var(--line);border-radius:14px;background:var(--on);word-break:keep-all}
+.diet-heading,#food-review article header,.diet-tags{display:flex;align-items:center;flex-wrap:wrap;gap:6px 10px}
+.diet-heading{justify-content:space-between}
+.diet-heading h3,#food-review h4{margin:0;line-height:1.4;font-weight:780}
+.diet-heading h3{font-size:18px;letter-spacing:-.045em}
+.diet-heading button{font-size:13px;color:var(--blue)}
+.diet-tags{margin:7px 0}
+.diet-tags span{border-radius:8px;font-size:13px;background:var(--green-bg);color:var(--green);padding:3px 9px;font-weight:740}
+.diet-tags small{margin-left:4px;font-size:12px;font-weight:520}
+#food-review article{border-top:1px solid var(--faint);padding:15px 0 10px}
+#food-review article header span{display:inline-flex;font-weight:750;color:var(--blue);background:var(--blue-bg);padding:3px 8px;border-radius:6px;font-size:12px}
+#food-review article[data-food-level=avoid] header span{color:var(--danger);background:var(--alert-bg)}
+#food-review article:is([data-food-level=review],[data-food-level=limit],[data-food-level=steady],[data-food-level=possible]) header span{color:var(--caution);background:var(--caution-bg)}
+#food-review h4{font-size:15px;flex:1 1 180px}
+#food-review p{margin:7px 0}
+#food-review .diet-prompt{margin:4px 0 12px;color:var(--pencil);font-size:13px}
+#food-review details{border:0;padding:0;margin:4px 0 0}
+#food-review summary{font-size:13px;cursor:pointer;display:flex;align-items:center;gap:8px;color:var(--blue);font-weight:690;width:fit-content;min-height:32px;padding:3px 0;line-height:1.5}
+#food-review details summary:after{width:7px;height:7px;margin:0 0 3px 1px}
+.diet-sources ul{padding:0;margin:5px 0 6px;list-style:none;font-size:13px}
+.diet-sources li{padding:7px 11px;line-height:1.6;background:var(--hover);margin-top:5px;border-radius:8px;letter-spacing:0}
+.diet-sources a{color:var(--blue);font-weight:670;text-underline-offset:3px;text-decoration:underline}
+.diet-sources a[aria-disabled]{color:var(--pencil);text-decoration:none}
+.diet-sources .i{width:13px;height:13px;vertical-align:middle;margin-inline:3px}
+#food-review .diet-scope,.diet-sources small{font-size:12px;color:var(--pencil)}
+#food-review .diet-scope{padding-top:10px;margin-bottom:0;border-top:1px solid var(--faint)}
+@media(max-width:600px){
+  #food-review{padding:12px 13px}
+  #case-intent{padding:11px 13px}
+  .diet-heading h3{font-size:16px}
+  #med-shortcut #food-open{margin-inline:6px}
+  #food-review article header{gap:7px}
+}
+
 #workspace-tabs{display:grid;grid-template-columns:minmax(max-content,1.65fr) minmax(max-content,1fr);width:clamp(280px,31vw,345px);align-items:center;gap:3px;padding:4px;background:var(--sheet);border:1px solid var(--line);border-radius:99px}
 #workspace-tabs button{white-space:nowrap;padding:0 10px;min-height:36px;font-size:15px;font-weight:680;border-radius:99px;color:var(--pencil)}
 #workspace-tabs .i{width:17px;height:17px;stroke-width:2.2}
@@ -1850,7 +1896,7 @@ body.guide{padding:0 env(safe-area-inset-right) env(safe-area-inset-bottom) env(
   <path d="M35 1.8q.5 6 5.2 6.7Q35.6 9 35 15q-.8-5.9-5.4-6.5Q34 7.7 35 1.8Z" fill="currentColor" stroke-width="1.6"/>
   <path d="M30 29.8v8m-4-4h8" stroke-width="2.6"/>
 </svg>
-Yacktail<small>v0.1.17</small></a>
+Yacktail<small>v0.1.18</small></a>
     <h1>약테일 도움말</h1>
     <div class="tools"><a class="help-return" href="./index.html"><span>앱으로<span class="help-back-label"> 돌아가기</span></span><svg class="i" aria-hidden="true"><use href="#arrow"/></svg></a><div class="themes" role="radiogroup" aria-label="화면 테마"><button type="button" role="radio" data-theme-choice="system" aria-label="시스템 설정 따름" title="시스템 설정 따름" aria-checked="false"><svg class="i" aria-hidden="true"><use href="#auto"/></svg></button><button type="button" role="radio" data-theme-choice="light" aria-label="밝게" title="밝게" aria-checked="false"><svg class="i" aria-hidden="true"><use href="#light"/></svg></button><button type="button" role="radio" data-theme-choice="dark" aria-label="어둡게" title="어둡게" aria-checked="false"><svg class="i" aria-hidden="true"><use href="#dark"/></svg></button></div></div>
   </div>
@@ -1900,6 +1946,22 @@ Yacktail<small>v0.1.17</small></a>
 <li>여러 약물은 쉼표로 나누고, 복용 시점과 정 수는 약 이름 옆에 적습니다. ‘2시간 전 타이레놀 1정, 1시간 전 이부프로펜 1정’은 입력 형식을 보여 주는 가상 기록입니다. 병용 또는 복용 방법을 권하는 예시가 아닙니다.</li>
 <li>인식된 성분명과 시점, 수량을 반드시 확인하고 <b>기록 수정</b>에서 고치세요. 같은 약을 여러 번 입력하면 성분은 한 번만 선택되고 복용 시점은 구분할 수 있습니다.</li>
 <li>직접 관찰한 내용을 입력할 수 있습니다. 개인의 반응이나 용량에 따른 혈중 농도는 계산하지 않습니다. 정 수만으로 함량을 알 수 없고 반감기는 다음 복용 시각이 아닙니다.</li></ol>
+</section>
+<section class="help-entry" id="help-intent">
+<h3 tabindex="-1">복용 가능 여부 질문과 복용 사실</h3>
+<p>“멀미 나고 머리 아플 때 자나팜이랑 인데놀을 먹어도 될까요?”에는 약 두 가지와 <b>멀미</b>, <b>두통</b>, <b>복용 가능 여부 질문</b>이 함께 표시됩니다. 문장에서 한꺼번에 찾은 주제는 결과에서 하나씩 열어 볼 수 있습니다.</p>
+<p>“먹어도 될까요?”는 앞으로 먹어도 되는지 묻는 표현입니다. 질문에 적힌 정 수나 함량만으로 복용 기록을 만들지 않습니다. “이미 먹었어요”라면 실제로 먹은 제품과 시각을 따로 확인합니다. “멀미약 이름이 뭐예요?”처럼 약을 찾는 말에도 <b>멀미</b>를 자동으로 증상에 넣지 않습니다.</p>
+<p>다른 사람의 말, 인용, 부정, 과거 경험을 문맥으로 구분하지만 잘못 추정할 수 있습니다. 분석 전 선택 표시를 확인하세요. 앱은 복용을 승인하거나 개인별 용량을 결정하지 않습니다.</p>
+</section>
+<section class="help-entry" id="help-foods">
+<h3 tabindex="-1">식품·기호품과 약물</h3>
+<p>문장에 먹거나 사용한 제품을 적거나 <b>식품·기호품</b>에서 여러 항목을 고르세요. 태그 입력기에서는 ‘와파린, 시금치’처럼 약과 식품을 함께 검색할 수 있습니다. 같은 약이라도 제형이나 먹는 방법에 따라 설명이 달라질 수 있습니다.</p>
+<ul><li><b>담배와 니코틴</b>은 불을 붙이는 연초, 액상형 전자담배, 궐련형 전자담배, 니코틴 패치나 껌을 나눠 봅니다. 연초를 줄이거나 끊었다면 시기와 전후의 흡연량을 함께 적으세요. 전자담배나 니코틴 액상을 삼켰다면 증상을 기다리지 말고 즉시 <a href="tel:119">119</a>에 연락하세요. 억지로 토하게 하지 마세요.</li>
+<li><b>카페인</b>은 커피와 차, 에너지 음료 등 여러 제품에서 섭취할 수 있습니다. 크기, 잔 수, 마지막 섭취 시각과 최근 변화를 함께 기록하세요. 디카페인에도 소량이 남을 수 있습니다.</li>
+<li><b>우유와 유제품</b>의 칼슘은 일부 먹는 약과 결합해 흡수를 낮출 수 있습니다. 우유로 삼킨 경우와 유제품이 포함된 식사를 한 경우의 지침은 제품별로 다릅니다.</li>
+<li><b>자몽</b>은 어떤 약의 혈중 농도는 높이고 다른 약의 흡수나 활성화는 줄일 수 있습니다. 모든 약에 같은 주의를 적용하거나 시간 간격만 두면 괜찮다고 가정하지 마세요.</li></ul>
+<p>결과에서 <b>근거 보기</b>를 열면 선택한 연구의 제목과 PubMed 식별 번호(PMID), 연결된 미국 제품 설명서(DailyMed)를 확인할 수 있습니다. 서지 미리보기는 오프라인에서도 제공하며 외부 페이지는 인터넷에 연결한 뒤 열립니다. 연구 대상이나 제품이 다를 수 있어 국내 제품의 허가사항은 따로 확인해야 합니다.</p>
+<p>‘함께 섭취 피하기’, ‘섭취량 주의’, ‘섭취 시점 확인’, ‘섭취 변화 확인’, ‘의료진과 확인’, ‘근거 제한적’, ‘증상 겹침 가능’은 확인할 내용에 따른 구분입니다. 표시되지 않은 조합의 안전성은 알 수 없습니다. 약이나 식사를 바꾸기 전에 의사·약사에게 확인하세요.</p>
 </section>
 <section class="help-entry" id="help-products">
 <h3 tabindex="-1">허가 의약품 검색</h3>
@@ -2024,7 +2086,7 @@ Yacktail<small>v0.1.17</small></a>
 </section>
 <section class="help-entry" id="help-literature">
 <h3 tabindex="-1">논문 미리보기와 실시간 검색</h3>
-<p>내장 문헌 92건에는 2026년 12월 31일 대조한 정정 공지 정보를 함께 표시합니다. 일부 공지는 문헌 번호 없이 학술지와 쪽수로만 확인할 수 있습니다. 별도 서지 파일은 문헌 자체의 유형과 내장 문헌의 정정 정보를 보여 줍니다. 다른 논문에 연결된 별도 공지는 빠질 수 있습니다. 실시간 조회에서는 검색 결과에 포함된 정정·철회·우려 표명 정보도 확인합니다.</p>
+<p>2027년 1월 1일 기준 내장 문헌 231건 중 10건에 정정 공지가 연결돼 있습니다. 일부 공지는 문헌 번호 없이 학술지와 쪽수로만 확인할 수 있습니다. 별도 서지 파일은 문헌 자체의 유형과 내장 문헌의 정정 정보를 보여 줍니다. 다른 논문에 연결된 별도 공지는 빠질 수 있습니다. 실시간 조회에서는 검색 결과에 포함된 정정·철회·우려 표명 정보도 확인합니다.</p>
 <p><b>이 기기에서 찾기</b>에서 내장 문헌을 영문 제목 단어나 PMID로 찾을 수 있습니다. <b>서지 파일 열기</b>에서 별도 .ytlit 파일을 고르면 이 창에서 검색할 수 있는 범위가 넓어집니다. 파일과 검색어는 전송되지 않습니다. 새로고침하면 파일을 다시 선택하세요.</p>
 <p>서지 미리보기에는 제목, 발행 정보와 문헌 번호 등이 표시됩니다. 초록과 전문은 포함하지 않습니다. 인터넷이 연결돼 있을 때 PubMed에서 최신 정정·철회 여부와 연구 내용을 확인하세요. 실시간 조회는 검색식을 확인한 뒤 직접 실행합니다.</p>
 </section>
@@ -2200,7 +2262,7 @@ Yacktail<small>v0.1.17</small></a>
 </div>
 
 </main>
-<footer class="help-footer"><span>Yacktail v0.1.17</span><a href="./OFL.txt">서체 라이선스</a><a href="./E5-MIT.txt">E5 라이선스</a><a href="./dictation-NOTICES.txt">음성 인식</a><a href="./voice-NOTICES.txt">음성 합성</a></footer>
+<footer class="help-footer"><span>Yacktail v0.1.18</span><a href="./OFL.txt">서체 라이선스</a><a href="./E5-MIT.txt">E5 라이선스</a><a href="./dictation-NOTICES.txt">음성 인식</a><a href="./voice-NOTICES.txt">음성 합성</a></footer>
 <dialog id="usage-info" aria-labelledby="usage-title">
   <div class="dialog-head">
     <h2 id="usage-title">복약 설명과 복약 지도</h2>
