@@ -2,35 +2,136 @@
 <html lang="ko">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
 <meta name="theme-color" content="#e6f3fc">
 <meta name="referrer" content="no-referrer">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline' 'self'; connect-src 'self'; worker-src 'self'; img-src data:; base-uri 'none'; form-action 'none'">
-<title>Yacktail · 업데이트</title>
-<link rel="icon" href="data:image/svg+xml;base64,PHN2ZyB2aWV3Qm94PSIwIDAgNDIgNDIiIHhtbG5zPSJodHRwOi8vd3d3LnczLm9yZy8yMDAwL3N2ZyIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjMWEyMjMxIiBzdHJva2Utd2lkdGg9IjIuOSIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIiBzdHJva2UtbGluZWpvaW49InJvdW5kIiBhcmlhLWhpZGRlbj0idHJ1ZSI+CiAgPGcgdHJhbnNmb3JtPSJyb3RhdGUoNDMgMTggMjMpIj4KICAgIDxyZWN0IHg9IjguNCIgeT0iNCIgd2lkdGg9IjE5LjIiIGhlaWdodD0iMzciIHJ4PSI5LjYiIGZpbGw9IiNmZmZlZmEiLz4KICAgIDxwYXRoIGQ9Ik04LjQgMjJWMTMuNmE5LjYgOS42IDAgMCAxIDE5LjIgMFYyMloiIGZpbGw9IiNmZmRmNDUiLz4KICAgIDxwYXRoIGQ9Ik0xMyAxNHEuMi00IDQtNSIgc3Ryb2tlPSIjZmZmIiBzdHJva2Utd2lkdGg9IjIuNiIvPgogIDwvZz4KICA8cGF0aCBkPSJNMzUgMS44cS41IDYgNS4yIDYuN1EzNS42IDkgMzUgMTVxLS44LTUuOS01LjQtNi41UTM0IDcuNyAzNSAxLjhaIiBmaWxsPSIjMWEyMjMxIiBzdHJva2Utd2lkdGg9IjEuNiIvPgogIDxwYXRoIGQ9Ik0zMCAyOS44djhtLTQtNGg4IiBzdHJva2Utd2lkdGg9IjIuNiIvPgo8L3N2Zz4K">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline' 'self'; connect-src 'self'; worker-src 'self'; manifest-src 'self'; img-src 'self' data:; base-uri 'none'; form-action 'none'; object-src 'none'">
+<title>Yacktail · 앱 설치 및 업데이트</title>
+<link rel="icon" href="data:image/svg+xml;base64,PHN2ZyB2aWV3Qm94PSIwIDAgNDIgNDIiIHhtbG5zPSJodHRwOi8vd3d3LnczLm9yZy8yMDAwL3N2ZyIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjMWEyMjMxIiBzdHJva2Utd2lkdGg9IjIuOSIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIiBzdHJva2UtbGluZWpvaW49InJvdW5kIiBhcmlhLWhpZGRlbj0idHJ1ZSI+CiAgPGcgdHJhbnNmb3JtPSJyb3RhdGUoNDMgMTggMjMpIj4KICAgIDxyZWN0IHg9IjguNCIgeT0iNCIgd2lkdGg9IjE5LjIiIGhlaWdodD0iMzciIHJ4PSI5LjYiIGZpbGw9IiNmZmZlZmEiLz4KICAgIDxwYXRoIGQ9Ik04LjQgMjJWMTMuNmE5LjYgOS42IDAgMCAxIDE5LjIgMFYyMloiIGZpbGw9IiNmZmRmNDUiLz4KICAgIDxwYXRoIGQ9Ik0xMyAxNHEuMi00IDQtNSIgc3Ryb2tlPSIjZmZmIiBzdHJva2Utd2lkdGg9IjIuNiIvPgogIDwvZz4KICA8cGF0aCBkPSJNMzUgMS44cS41IDYgNS4yIDYuN1EzNS42IDkgMzUgMTVxLS44LTUuOS01LjQtNi41UTM0IDcuNyAzNSAxLjhaIiBmaWxsPSIjMWEyMjMxIiBzdHJva2Utd2lkdGg9IjEuNiIvPgogIDxwYXRoIGQ9Ik0zMCAyOS44djhtLTQtNGg4IiBzdHJva2Utd2lkdGg9IjIuNiIvPgo8L3N2Zz4K"><link rel="manifest" href="./manifest.webmanifest"><link rel="apple-touch-icon" href="./apple-touch-icon.png"><meta name="apple-mobile-web-app-capable" content="yes">
 <style>
-:root{color-scheme:light dark;--page:#e6f3fc;--fg:#1a2231;--note:#465568;--paper:#fff;--line:#c4d8e7;--accent:#184e78;--mark:#ffe878}
-@media(prefers-color-scheme:dark){:root{--page:#121b28;--fg:#f1f6fe;--note:#c4d6ec;--line:#3a4f67;--paper:#1b293c;--accent:#a8d8ff}}
-*{box-sizing:border-box}
-body{margin:0;min-height:100svh;background:var(--page);color:var(--fg);display:grid;place-items:center;font:16px/1.65 system-ui,sans-serif;word-break:keep-all;overflow-wrap:anywhere}
-main{width:min(510px,calc(100% - 32px));margin:26px auto}
-header{display:flex;gap:10px;align-items:center;font-weight:770;font-size:22px;letter-spacing:-.04em}
-header svg{width:32px;height:32px}
-section{background:var(--paper);border:1px solid var(--line);border-radius:21px;padding:clamp(18px,5vw,32px);margin-block:19px 12px}
-h1{margin:0;font-size:24px;letter-spacing:-.04em}
-#install-state{font-size:17px;color:var(--accent);font-weight:700;min-height:3.3em}
-#install-version{font-variant-numeric:tabular-nums}
-p,footer{color:var(--note);font-size:14px}
-progress{width:100%;height:10px;accent-color:var(--accent)}
-.controls{display:flex;align-items:center;flex-wrap:wrap;gap:10px;margin-top:20px}
-a,button{display:inline-flex;justify-content:center;align-items:center;text-decoration:none;font:inherit;font-weight:660;min-height:46px;padding:8px 16px;border-radius:11px;border:1px solid var(--line);cursor:pointer;background:var(--page);color:var(--fg)}
-button:disabled{opacity:.72;cursor:wait}.main{background:var(--mark);color:#182235;border-color:transparent}
+:root{
+  --paper:#e6f3fc;--sheet:#fcfdff;--ink:#1a2231;--pencil:#526071;--line:#bfd0df;--faint:#dce7ef;
+  --soft:#fff3b7;--soft-ink:#1a2231;--soft-line:#ddc85b;--blue:#24577d;--focus:#1c63bd;
+  --green:#14614c;--caution:#805006;--danger:#9c3025;--on:#fcfdff;color-scheme:light;
+}
+:root[data-theme=dark]{
+  --paper:#15181d;--sheet:#1e232b;--ink:#eff2f6;--pencil:#bdc7d3;--line:#455262;--faint:#353c46;
+  --soft:#50421c;--soft-ink:#fff3b7;--soft-line:#8f7936;--blue:#afd9ff;--focus:#92baff;
+  --green:#97e0cc;--caution:#ffe28a;--danger:#ffaea3;--on:#15181d;color-scheme:dark;
+}
+*,*::before,*::after{box-sizing:border-box}
 [hidden]{display:none!important}
+body{margin:0;background:var(--paper);color:var(--ink);min-height:100vh;min-height:100svh;
+  display:grid;place-items:center;padding:max(24px,env(safe-area-inset-top)) max(16px,env(safe-area-inset-right)) max(24px,env(safe-area-inset-bottom)) max(16px,env(safe-area-inset-left));
+  font:15.5px/1.68 Pretendard,-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Malgun Gothic","Noto Sans CJK KR",system-ui,sans-serif;
+  word-break:keep-all;overflow-wrap:anywhere;letter-spacing:-.023em;-webkit-text-size-adjust:100%}
+main{width:min(560px,100%);min-width:0;display:flex;flex-direction:column;gap:14px}
+header,.brand,.controls,.btn,.progress-head,.badge{display:flex;align-items:center}
+header,.progress-head{justify-content:space-between;gap:10px;flex-wrap:wrap}
+header{padding:4px 2px}
+a{color:inherit;text-decoration:none}
+.brand{gap:9px;font:800 22px/1.35 system-ui,sans-serif;letter-spacing:-.055em}
+.brand svg{width:32px;height:32px;flex:none}
+.brand svg g{stroke:#1a2231}
+.badge{font:700 12px/1.6 Pretendard,system-ui,sans-serif;letter-spacing:0;padding:2px 9px;border-radius:99px;
+  background:var(--soft);color:var(--soft-ink);border:1px solid var(--soft-line)}
+.card{background:var(--sheet);border:1px solid var(--line);border-radius:18px;
+  padding:clamp(20px,4.5vw,28px);box-shadow:0 6px 24px #1a223108}
+h1,h2{font-weight:760;line-height:1.35;letter-spacing:-.04em}
+h1{margin:0 0 8px;font-size:23px}
+h2{margin:0 0 10px;font-size:17px}
+#install-version{display:flex;align-items:baseline;gap:3px 13px;flex-wrap:wrap;margin:0 0 12px;font-size:14px;color:var(--pencil);font-variant-numeric:tabular-nums}
+#install-state,.hint,.progress,.warning{margin:0;padding:12px 14px;border-radius:12px;background:var(--paper);border:1px solid var(--faint)}
+#install-state{border-left:4px solid var(--blue);font-weight:700;min-height:3.2em;text-wrap:balance}
+#install-state[data-tone=ok]{border-left-color:var(--green)}
+#install-state[data-tone=warn]{border-left-color:var(--caution)}
+#install-state[data-tone=danger]{border-left-color:var(--danger);color:var(--danger)}
+.progress,.warning,.hint{margin-top:12px;font-size:14px}
+.progress-head{font-size:13px;line-height:1.5;font-weight:670;margin-bottom:8px;font-variant-numeric:tabular-nums}
+.progress-head small{font:inherit;color:var(--pencil);white-space:nowrap}
+#install-transfer{margin:6px 0 0;font-size:13px;font-variant-numeric:tabular-nums;color:var(--pencil)}
+progress{display:block;width:100%;height:11px;border:none;border-radius:99px;accent-color:var(--blue);overflow:hidden}
+progress::-webkit-progress-bar{background:var(--faint);border-radius:99px}
+progress::-webkit-progress-value{background:var(--blue);border-radius:99px}
+progress::-moz-progress-bar{background:var(--blue);border-radius:99px}
+.warning{background:var(--soft);border-color:var(--soft-line);color:var(--soft-ink)}
+.controls{gap:9px;flex-wrap:wrap;margin-top:16px}
+.btn{display:inline-flex;justify-content:center;gap:7px;min-height:44px;padding:8px 16px;
+  border:1px solid var(--line);border-radius:11px;background:var(--paper);color:var(--ink);
+  cursor:pointer;font:inherit;letter-spacing:inherit;font-size:14.5px;font-weight:700;line-height:1.4;touch-action:manipulation}
+.btn.main{background:var(--soft);color:var(--soft-ink);border-color:var(--soft-line)}
+.btn.primary{background:var(--ink);color:var(--on);border-color:var(--ink)}
+.btn:not(:disabled):hover{border-color:var(--ink)}
+.btn:disabled{opacity:.65;cursor:wait}
+:focus-visible{outline:3px solid var(--focus);outline-offset:3px}
+@media(prefers-reduced-motion:no-preference){
+  .btn{transition:border-color .15s,transform .08s}
+  .btn:not(:disabled):active{transform:translateY(1px)}
+  progress::-webkit-progress-value{transition:width .18s}
+}
+.guide ul{margin:0;padding-left:18px;color:var(--pencil);font-size:14px}
+.guide li+li{margin-top:8px}
+.guide li::marker{color:var(--blue)}
+.guide b{color:var(--ink)}
+footer{font-size:13px;color:var(--pencil);padding:2px 4px;line-height:1.65}
+@media(max-width:430px){
+  body{padding-inline:max(13px,env(safe-area-inset-left)) max(13px,env(safe-area-inset-right))}
+  .brand{gap:6px;font-size:19px}
+  .brand svg{width:27px;height:27px}
+  .badge{font-size:11px;padding:2px 7px}
+  .btn{font-size:14px;padding-inline:11px}
+  #update-back{min-height:39px;padding-inline:10px;font-size:13px}
+  .controls .btn{flex:1 0 auto}
+  .card{padding:18px}
+  #install-version{gap:1px;font-size:13.5px;flex-direction:column}
+  h1{font-size:21px}
+}
+@media(max-width:359px){
+  .brand{display:grid;grid-template-columns:auto 1fr;row-gap:3px}
+  .badge{grid-column:1/-1;justify-self:start}
+  .controls{gap:7px}
+  .controls .btn{padding-inline:8px}
+}
 </style>
+<script>(()=>{ const $ = id => document.getElementById(id);
+const themeQuery = matchMedia('(prefers-color-scheme: dark)');
+const themeOptions = [...document.querySelectorAll('[data-theme-choice]')];
+let theme = 'system';
+try { theme = localStorage.getItem('yacktail.theme') || theme; } catch {}
+function applyTheme(value) {
+  theme = ['light','dark'].includes(value) ? value : 'system';
+  const mode = theme === 'system' ? (themeQuery.matches ? 'dark' : 'light') : theme;
+  document.documentElement.dataset.theme = mode;
+  document.querySelector('meta[name=theme-color]').content = getComputedStyle(document.documentElement).getPropertyValue('--paper').trim();
+  for (const el of themeOptions) {
+    const active = el.dataset.themeChoice === theme;
+    el.setAttribute('aria-checked', String(active));
+    el.tabIndex = active ? 0 : -1;
+  }
+}
+applyTheme(theme);
+themeQuery.addEventListener('change', () => applyTheme(theme));
+themeOptions.forEach((el, index) => {
+  el.addEventListener('click', () => {
+    applyTheme(el.dataset.themeChoice);
+    try { localStorage.setItem('yacktail.theme',theme); } catch {}
+  });
+  el.addEventListener('keydown', e => {
+    const delta = {ArrowLeft:-1, ArrowUp:-1, ArrowRight:1, ArrowDown:1}[e.key];
+    if (!delta) return;
+    e.preventDefault();
+    const next = themeOptions[(index + delta + themeOptions.length) % themeOptions.length];
+    next.click();
+    next.focus();
+  });
+});
+ })();</script>
 </head>
 <body>
 <main id="update-center">
-<header><svg viewBox="0 0 42 42" xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-width="2.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+  <header>
+    <a class="brand" id="update-brand-link" href="./index.html"><svg viewBox="0 0 42 42" xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-width="2.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
   <g transform="rotate(43 18 23)">
     <rect x="8.4" y="4" width="19.2" height="37" rx="9.6" fill="#fffefa"/>
     <path d="M8.4 22V13.6a9.6 9.6 0 0 1 19.2 0V22Z" fill="#ffdf45"/>
@@ -39,21 +140,180 @@ button:disabled{opacity:.72;cursor:wait}.main{background:var(--mark);color:#1822
   <path d="M35 1.8q.5 6 5.2 6.7Q35.6 9 35 15q-.8-5.9-5.4-6.5Q34 7.7 35 1.8Z" fill="currentColor" stroke-width="1.6"/>
   <path d="M30 29.8v8m-4-4h8" stroke-width="2.6"/>
 </svg>
-Yacktail</header>
-<section>
-  <h1>앱 업데이트</h1>
-  <p id="install-version"></p>
-  <p id="install-state" role="status">최신 버전을 확인하고 있습니다.</p>
-  <progress id="install-progress" aria-label="업데이트 준비" hidden></progress>
-  <div class="controls">
-    <button id="install-apply" class="main" hidden>새 버전 적용</button>
-    <a id="update-launch" class="main" href="./" hidden>앱 열기</a>
-    <button id="install-check" type="button">업데이트 확인</button>
-  </div>
-</section>
-<footer>다른 창의 입력 내용은 그대로 유지됩니다. 기존 창은 필요한 기록을 보관한 뒤 새로고침하세요. 홈 화면 앱과 브라우저의 저장 공간이 분리된 기기에서는 홈 화면 앱에서도 확인하세요.</footer>
-<noscript>자바스크립트를 활성화한 뒤 다시 열어 주세요.</noscript>
+<span>Yacktail</span><span class="badge">오프라인 PWA</span></a>
+    <a class="btn" id="update-back" href="./index.html"><span aria-hidden="true">←</span>앱으로 돌아가기</a>
+  </header>
+  <section class="card" aria-labelledby="update-heading">
+    <h1 id="update-heading">앱 설치 및 업데이트</h1>
+    <p id="install-version"><span id="install-local">설치된 버전을 확인하고 있습니다.</span><span id="install-server" hidden></span></p>
+    <p id="install-state" role="status" aria-live="polite" aria-atomic="true">오프라인 준비 상태를 확인하고 있습니다.</p>
+    <div id="install-progress-wrap" class="progress" hidden>
+      <div class="progress-head"><span id="install-progress-label">버전 확인 중</span><small id="install-progress-text"></small></div>
+      <progress id="install-progress" max="100" aria-label="확인한 파일 진행률" aria-describedby="install-transfer"></progress>
+      <p id="install-transfer" hidden></p>
+    </div>
+    <p id="install-warning" class="warning" hidden>업데이트하면 이 페이지에서 새 버전이 열립니다. 다른 창의 입력은 유지됩니다. 기록이 필요한 창은 PDF로 저장한 뒤 새로고침하세요.</p>
+    <div class="controls">
+      <button type="button" id="install-apply" class="btn primary" hidden>업데이트 하기</button>
+      <button type="button" id="install-confirm" class="btn main" hidden>앱 설치하기</button>
+      <button type="button" id="install-check" class="btn" hidden>업데이트 확인</button>
+      <a id="update-launch" class="btn main" href="./index.html" hidden>앱 열기</a>
+    </div>
+    <p id="install-hint" class="hint" role="status" aria-live="polite" hidden></p>
+    <noscript>설치와 업데이트 확인을 사용하려면 자바스크립트를 켜 주세요.</noscript>
+  </section>
+  <section class="card guide" aria-labelledby="guide-heading">
+    <h2 id="guide-heading">오프라인 설치 · 개인정보 안내</h2>
+    <ul>
+      <li><b>홈 화면·데스크톱에 설치</b> Chrome과 Edge에서는 앱 설치하기를 누르세요. iPhone·iPad는 Safari 공유 메뉴에서 홈 화면에 추가를, Mac은 Safari 파일 메뉴에서 Dock에 추가를 선택하세요.</li>
+      <li><b>오프라인 실행</b> 준비 완료 후에는 약물 검색, 문장 분석과 PDF 저장을 인터넷 없이 쓸 수 있습니다. 음성 모델과 서지 파일은 라이브러리에서 따로 받으세요. PubMed 실시간 검색에는 인터넷이 필요합니다.</li>
+      <li><b>개인정보 보호</b> 이 페이지는 앱 버전과 설치 파일만 확인합니다. 입력한 약물, 증상, 문진 기록은 업데이트 서버로 보내지 않습니다.</li>
+    </ul>
+  </section>
+  <footer>홈 화면 앱과 브라우저의 저장 공간이 다를 수 있습니다. 홈 화면에 설치한 경우에는 그 앱에서도 업데이트를 확인하세요.</footer>
 </main>
+<script>// This view is embedded in the uncached update page. A cached installer
+// must not determine which release a recovery request sees.
+function updateView({el,scope,supported}) {
+  const modes=['standalone','window-controls-overlay'].map(mode=>matchMedia('(display-mode: '+mode+')'));
+  const install=el('install-confirm'),launch=el('update-launch'),hint=el('install-hint');
+  const appId=launch.href===new URL('index.html',scope).href?scope:launch.href;
+  let prompt=null,detected=false,requested=false,progressing=false,view=null;
+  const installed=()=>navigator.standalone===true || modes.some(m=>m.matches) || (detected && !prompt);
+  const matchesApp=app=>{
+    if (app?.platform!=='webapp') return false;
+    try {
+      return [app.url,app.id].some(path=>path && [new URL('manifest.webmanifest',scope).href,appId,launch.href].includes(new URL(path,scope).href));
+    } catch {return false;}
+  };
+  function guidance() {
+    const ua=navigator.userAgent;
+    if (/iPhone|iPad|iPod/i.test(ua) || navigator.platform==='MacIntel' && navigator.maxTouchPoints>1)
+      return 'Safari에서 공유 버튼을 누르고 홈 화면에 추가를 선택하세요. 목록에 없으면 동작 편집에서 추가할 수 있습니다.';
+    if (/Macintosh/i.test(ua) && /Safari/i.test(ua) && !/Chrome|Chromium|Edg|Firefox/i.test(ua))
+      return 'Mac에서는 Safari의 파일 메뉴에서 Dock에 추가를 선택하세요.';
+    if (/Firefox/i.test(ua) && !/Android/i.test(ua))
+      return '브라우저에 설치 기능이 보이지 않으면 Chrome 또는 Edge에서 이 페이지를 열어 주세요. 설치하지 않아도 약테일을 이용할 수 있습니다.';
+    return '브라우저 메뉴에서 앱 설치 또는 홈 화면에 추가를 선택하세요. 이미 설치했다면 홈 화면이나 앱 목록에서 약테일을 열 수 있습니다.';
+  }
+  function message(text) {
+    hint.textContent=text;
+    hint.hidden=!text;
+  }
+  function actions() {
+    if (!view) return;
+    const {apply,busy}=view;
+    const present=installed();
+    install.hidden=!supported || present || apply;
+    install.disabled=busy || progressing || requested;
+    install.textContent=requested?'설치 요청 완료':progressing?'설치 확인 중…':'앱 설치하기';
+    launch.hidden=!present || apply || busy;
+    hint.hidden=apply || !hint.textContent;
+  }
+  function didInstall() {
+    detected=true;
+    requested=false;
+    prompt=null;
+    message('앱을 설치했습니다. 홈 화면이나 앱 목록에서 약테일을 열 수 있습니다.');
+    actions();
+  }
+  if (supported) {
+    window.addEventListener('beforeinstallprompt',e=>{
+      e.preventDefault();
+      prompt=e;requested=false;detected=false;
+      message('');actions();
+    });
+    window.addEventListener('appinstalled',didInstall);
+    modes.forEach(m=>m.addEventListener?.('change',actions));
+    // A service worker or offline cache alone is not proof of app installation.
+    if (!installed() && navigator.getInstalledRelatedApps)
+      Promise.resolve().then(()=>navigator.getInstalledRelatedApps()).then(apps=>{
+        if (Array.isArray(apps) && apps.some(matchesApp)) {detected=true;actions();}
+      }).catch(()=>{});
+  }
+  install.onclick=async()=>{
+    if (install.disabled || install.hidden) return;
+    if (!prompt) {message(guidance());return;}
+    const event=prompt;
+    prompt=null;progressing=true;
+    message('');actions();
+    try {
+      const result=await event.prompt();
+      const choice=await (event.userChoice || result);
+      if (!installed()) {
+        requested=choice?.outcome==='accepted';
+        message(requested?'설치가 시작됐습니다. 설치가 끝나면 홈 화면이나 앱 목록에서 확인하세요.':
+          '설치 창을 닫았습니다. '+guidance());
+      }
+    } catch {if (!installed()) message(guidance());}
+    finally {progressing=false;actions();}
+  };
+  function status({active,latest,ready,busy,apply,applying,fetching,checking,issue,running,progress}) {
+    view={apply,busy};
+    const state=el('install-state'),bar=el('install-progress');
+    const next=latest || ready;
+    const version=info=>'v'+info.version+' ('+info.release.slice(0,8)+')';
+    const offline=navigator.onLine===false;
+    const verified=running && active && latest?.release===active.release && latest?.version===active.version;
+    const text=active?'기기 저장 버전 '+version(active):running?'오프라인 버전 확인 중':
+      !supported?'오프라인 설치 미지원':busy?'기기 저장 버전 확인 중':'오프라인 파일 준비 전';
+    el('install-local').textContent=text;
+    const server=el('install-server');
+    server.textContent=latest?'서버 버전 '+version(latest):ready?'준비된 버전 '+version(ready):'';
+    server.hidden=!server.textContent;
+    const transferring=fetching || progress && busy && !applying;
+    const show=!!busy && !issue && (!offline || applying || transferring);
+    const measured=show && !applying && progress && Number.isInteger(progress.total) && progress.total>0 &&
+      Number.isInteger(progress.completed) && progress.completed>=0 && progress.completed<=progress.total;
+    const task=applying?'새 버전 적용 중':transferring?'파일 확인 중':checking?'서버 버전 확인 중':'업데이트 준비 중';
+    const label=!supported?'설치와 업데이트에는 HTTPS와 서비스 워커를 지원하는 브라우저가 필요합니다.':
+      applying?'파일 확인을 마쳤습니다. 새 버전을 적용하고 있습니다.':
+      issue && !offline?issue:
+      apply && ready?'새 버전 준비 완료 · v'+ready.version:
+      offline?running?'오프라인 상태입니다. 기기에 저장된 버전으로 약테일을 이용할 수 있습니다.':'오프라인 상태입니다. 인터넷 연결 후 다시 확인하세요.':
+      issue?issue:
+      busy?transferring?(next?'v'+next.version+' ':'')+'파일을 기기에 저장하고 확인하고 있습니다.':'서버에서 최신 버전을 확인하고 있습니다.':
+      verified?'최신 버전 v'+active.version+' · 오프라인 실행 준비 완료':
+      running?'오프라인 실행 준비 완료 · 최신 버전을 다시 확인해 주세요.':
+      '오프라인 준비 상태를 확인하고 있습니다.';
+    if (state.textContent!==label) state.textContent=label;
+    state.dataset.tone=!supported || issue && !offline?'danger':apply || offline?'warn':!busy && verified?'ok':'';
+    el('install-progress-wrap').hidden=bar.hidden=!show;
+    const transfer=el('install-transfer');
+    const receiving=measured && Number.isSafeInteger(progress.fileSize) && progress.fileSize>=1000000 &&
+      Number.isSafeInteger(progress.fileReceived) && progress.fileReceived>0 && progress.fileReceived<progress.fileSize;
+    transfer.hidden=!receiving;
+    transfer.textContent=receiving?'이 파일 받는 중 · '+(progress.fileReceived/1e6).toFixed(1)+' / '+(progress.fileSize/1e6).toFixed(1)+' MB':'';
+    if (show) {
+      const file={'context.bin':'문맥 모델','sequence.bin':'문진 모델','semantic.bin':'상세 문맥 모델',
+        'index.html':'약테일 앱','studio.html':'약테일 앱','dictation-core.wasm':'음성 인식 엔진',
+        'voice-core.wasm':'음성 합성 엔진','voice-parallel.wasm':'음성 합성 엔진','voice-samples.bin':'음성 자료'}[progress?.name];
+      el('install-progress-label').textContent=receiving?(file||'파일 받는 중'):task+(measured && file?' · '+file:'');
+      const meter=el('install-progress-text');
+      if (measured) {
+        const amount=Math.floor(100*progress.completed/progress.total);
+        bar.value=amount;
+        meter.textContent=progress.completed+'/'+progress.total+'개 · '+amount+'%';
+        bar.setAttribute('aria-valuetext',meter.textContent);
+      } else {
+        bar.removeAttribute('value');
+        bar.removeAttribute('aria-valuetext');
+        meter.textContent='';
+      }
+    }
+    el('install-warning').hidden=!apply;
+    el('install-apply').hidden=!apply;
+    el('install-apply').disabled=busy;
+    el('install-apply').textContent=applying?'적용 중…':'업데이트 하기'+(apply && ready?' (v'+ready.version+')':'');
+    const check=el('install-check');
+    check.hidden=!supported;
+    check.disabled=busy;
+    check.textContent=checking?'확인 중…':'업데이트 확인';
+    actions();
+  }
+  return status;
+}
+</script>
 <script>(() => {
   'use strict';
   const el=id=>document.getElementById(id);
@@ -62,6 +322,7 @@ Yacktail</header>
   const supported=window.isSecureContext && 'serviceWorker' in navigator;
   const installed=()=>matchMedia('(display-mode: standalone)').matches || navigator.standalone;
   const scope=new URL('./',location.href).href;
+  const pageView=recovery?updateView({el,scope,supported}):null;
   const version=el('home')?.querySelector('small').textContent.slice(1);
   let promptEvent,registration,latest,active,ready,progress,issue='';
   let checking=false,applying=false,confirmed=false,manual=false,reloadNeeded=false;
@@ -72,11 +333,14 @@ Yacktail</header>
   // A worker can finish install before its optional metadata reply arrives.
   // Trust only an installed waiting worker whose exact script is pinned to
   // the release just fetched. sw.js already verified its pin and every file.
-  function verifiedWaiting(worker) {
-    if (!worker || worker.state!=='installed' || worker!==registration?.waiting || !valid(latest)) return null;
+  function pinned(worker,info) {
+    if (!worker || !valid(info)) return false;
     const expected=new URL('sw.js',scope);
-    expected.searchParams.set('release',latest.release);
-    if (worker.scriptURL!==expected.href) return null;
+    expected.searchParams.set('release',info.release);
+    return worker.scriptURL===expected.href;
+  }
+  function verifiedWaiting(worker) {
+    if (worker?.state!=='installed' || worker!==registration?.waiting || !pinned(worker,latest)) return null;
     return {version:latest.version,release:latest.release};
   }
   const valid=info=>/^\d+\.\d+\.\d+$/.test(info?.version) && /^[0-9a-f]{16}$/.test(info?.release);
@@ -106,7 +370,7 @@ Yacktail</header>
     const apply=waiting() || reloadNeeded;
     const fetching=(registration?.installing || (registration?.waiting && !waiting() && !issue)) && !apply;
     const busy=applying || checking || !!fetching;
-    const next=ready?.version || latest?.version;
+    const next=ready?.version || (fetching && progress?.version) || latest?.version;
     if (!recovery) {
       const title=apply?'업데이트':installed()?'앱 정보':'앱 설치';
       open.querySelector('span').textContent=title;
@@ -115,6 +379,10 @@ Yacktail</header>
     }
     const state=el('install-state');
     if (!state) return;
+    if (pageView) {
+      pageView({active,latest,ready,busy,apply,applying,fetching:!!fetching,checking,issue,running:running(),progress});
+      return;
+    }
     const installedVersion=active?.version || version;
     el('install-version').textContent=[
       version?'이 창 v'+version:installedVersion?'설치된 버전 v'+installedVersion:'',
@@ -131,7 +399,7 @@ Yacktail</header>
       fetching || (checking && next && active?.release!==latest?.release)?
         (newer?'새 버전 v'+next+' 준비 중':'오프라인 파일을 준비하고 있습니다.')+amount+asset:
       checking?'서버에서 최신 버전을 확인하고 있습니다.':
-      running()?(manual || recovery?'최신 버전'+(installedVersion?' v'+installedVersion:'')+' · ':'')+'오프라인 실행 준비 완료':
+      running()?(manual?'최신 버전'+(installedVersion?' v'+installedVersion:'')+' · ':'')+'오프라인 실행 준비 완료':
       '오프라인 파일을 준비하고 있습니다.';
     const bar=el('install-progress');
     bar.hidden=!busy || !!issue;
@@ -145,11 +413,8 @@ Yacktail</header>
     button.hidden=!apply;
     button.disabled=busy;
     button.textContent=confirmed?'기록 지우고 적용':reloadNeeded?'새 버전으로 다시 열기':'새 버전 적용';
-    if (recovery) el('update-launch').hidden=apply || (busy && !issue);
-    else {
-      el('install-warning').hidden=!confirmed;
-      el('install-confirm').hidden=!promptEvent || installed() || apply;
-    }
+    el('install-warning').hidden=!confirmed;
+    el('install-confirm').hidden=!promptEvent || installed() || apply;
   }
   function currentController() {
     const worker=navigator.serviceWorker.controller;
@@ -171,6 +436,18 @@ Yacktail</header>
   function watch(worker) {
     if (!worker || seen.has(worker)) return;
     seen.add(worker);
+    // Another window (including update.html) may start a different build
+    // after this window saw a failed deployment. Re-check the server pin
+    // once for that worker, without starting another installation.
+    if (worker===registration.installing && !pinned(worker,latest) && running()) {
+      fetchRelease().then(info=>{
+        if ((worker!==registration.installing && worker!==registration.waiting) || !pinned(worker,info)) return;
+        latest=info;
+        issue='';
+        if (worker===registration.waiting) refresh();
+        else paint();
+      }).catch(()=>{ /* The worker can still supply verified metadata after install. */ });
+    }
     worker.addEventListener('statechange',()=>{
       const pin=new URL(worker.scriptURL).searchParams.get('release');
       if (worker.state==='redundant' && !registration.waiting && worker!==registration.active &&
@@ -249,7 +526,7 @@ Yacktail</header>
     }
   }
   function openUpdatedApp() {
-    if (recovery) location.replace(scope);
+    if (recovery) location.replace(el('update-back').href);
     else location.reload();
   }
   async function apply() {
@@ -294,7 +571,10 @@ Yacktail</header>
     el('install-apply').onclick=apply;
     paint();
   }
-  if (recovery) controls();
+  if (recovery) {
+    window.addEventListener('offline',paint);
+    controls();
+  }
   else {
     open.hidden=false;
     open.onclick=()=>{
@@ -322,9 +602,9 @@ Yacktail</header>
   }
   if (!supported) return;
   navigator.serviceWorker.addEventListener('message',e=>{
-    if (!e.source?.scriptURL || !e.source.scriptURL.startsWith(scope+'sw.js')) return;
     const data=e.data;
-    if (!valid(data) || (latest && data.release!==latest.release)) return;
+    if (!pinned(e.source,data)) return;
+    if (latest && data.release!==latest.release && e.source!==registration?.installing) return;
     if (data.type==='YACKTAIL_PROGRESS') {
       progress=data;issue='';
       if (data.completed===data.total) {
@@ -348,4 +628,5 @@ Yacktail</header>
   check();
 })();
 </script>
-</body></html>
+</body>
+</html>

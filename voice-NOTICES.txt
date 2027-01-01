@@ -34,6 +34,12 @@ MIT License
 
 The following license texts apply only to the respective upstream components.
 
+Offline safety summaries
+Three fixed Korean emergency summaries were rendered locally from authored
+safety guidance using the Qwen3-TTS conversation model and the synthetic
+lower guide voice. They contain no patient recording or patient text.
+The built-in clips are independent of optional model installation.
+
 MIT License
 
 Copyright (c) 2026 Fusor
