@@ -1,16 +1,16 @@
 {
-  "version": "0.1.15",
-  "release": "371154ebd51a8cec",
+  "version": "0.1.16",
+  "release": "4ba15d890eb59503",
   "files": {
     "context.bin": "7cf3413783f5c97ff449b919c9adf30c92cf95bb4d1b19b3296e39d300c2403b",
     "sequence.bin": "380c6f884899dfafb8c8bf6661e0c04b906809fa8b59d33b7030f88313aa3d00",
-    "semantic.bin": "562c083a67ca749860038b570b2c6d1a2efcb36f84b3e1146ec0ee65f7a5afce",
+    "semantic.bin": "d4d2060e2a2c266274c9bc58f89ec9087326ca31e3bfd4a464aba7a4cd4f9ffc",
     "E5-MIT.txt": "854f5ba9b89cdc595e8c88103d2797b2983bb42af328fa5c4c768099f93679f9",
-    "index.html": "18388ca475de9c7a01b4c3f7fb02126eede3649252b5838fdcbb61a63f7dcb68",
-    "yacktail.html": "e7f99aad9fcdb1c16e924ebd07abfdffa5cd5aac1d86c63165df3b4826284270",
-    "information.html": "5f934a46da4b29c82c6b3665ac74b9d001aa54eca4c73262073bc16299602ab5",
+    "index.html": "e5924ae1dd6778beac9ff777b3c19761876b7f18f857586e7a49a1535cc800d0",
+    "yacktail.html": "d38f2059e94ae7595d0b51b2cc76278e6b42146ecdea76363fe319cf6bfc1a7e",
+    "information.html": "12521074c8189d112cdea2c0841add3700e4221b40ad6a108ae615d2634f82d6",
     "manifest.webmanifest": "e23d2eb17d90f7ad5ed795a45f5063f693dffac91eaba95ae93216f0354c0bd7",
-    "pwa.js": "653962907df2531cfd81bd188ff9ed8fd6e6ec38ac12b91ba710e5c688503815",
+    "pwa.js": "0a1828d2dace270a589ef75c03a2231cf19cf515d2edfc7e5346face5786537e",
     "offline.html": "4ad34ce92076d2562f4bc0bf15d4da83fc6e4c751cecc1b5c26ee7de901feaa6",
     "OFL.txt": "d31ddd9f2bed32fd7e302a205cf2380ba0de6529152d239ef99cfb6f261bfc04",
     "apple-touch-icon.png": "605894773e9414fb16d82073e2616f82af7766da85414dc61ffeac9d0dc89b7d",
@@ -29,7 +29,7 @@
     "dictation-NOTICES.txt": "ae9c8aea4753012c180ea590d6eb5c275fe60d714108ab9fe61d5382054ea78f",
     "dictation-core.js": "5949c7bebc4f8b54100ba815be2faa166927a68b861b773bd32164e90afeea2a",
     "dictation-core.wasm": "74ba1af1c0ef0d1add730a5e4e17a8d0acf519c0d93dee538eff3f129bb1f264",
-    "dictation-worker.js": "3a6111f28333d269d444546f0d2a6f1362e7b395c66301a9e3f98d91c0dc1cfd",
+    "dictation-worker.js": "07f944d3a0ed2fda09f4bd6836d107ee6af9feef4c045da0554d3d2e4c5a5716",
     "dictation-capture.js": "733a187994a7ccb1681bc06fa22975f2118398bce5ffbbe67c1def1d5b1838b8"
   },
   "sizes": {
@@ -37,10 +37,10 @@
     "sequence.bin": 4959612,
     "semantic.bin": 29872268,
     "E5-MIT.txt": 1609,
-    "index.html": 12460797,
-    "information.html": 811722,
+    "index.html": 12746253,
+    "information.html": 816403,
     "manifest.webmanifest": 891,
-    "pwa.js": 21374,
+    "pwa.js": 21869,
     "offline.html": 513,
     "OFL.txt": 4418,
     "apple-touch-icon.png": 6502,
@@ -59,7 +59,7 @@
     "dictation-NOTICES.txt": 10086,
     "dictation-core.js": 129105,
     "dictation-core.wasm": 4732861,
-    "dictation-worker.js": 4225,
+    "dictation-worker.js": 12389,
     "dictation-capture.js": 740
   }
 }

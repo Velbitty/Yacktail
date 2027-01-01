@@ -201,9 +201,16 @@ async function reusableFile(existing,url,expected,keep=false) {
     if (!recovery && active && currentController() && version!==active.version) reloadNeeded=true;
     paint();
   }
+  function requestProgress(worker) {
+    const release=new URL(worker.scriptURL).searchParams.get('release');
+    if (progress?.release!==release) progress=null;
+    try {worker.postMessage({type:'YACKTAIL_PROGRESS_REQUEST',release});}
+    catch { /* Workers without replay support still send the next progress event. */ }
+  }
   function watch(worker) {
     if (!worker || seen.has(worker)) return;
     seen.add(worker);
+    if (worker===installing()) requestProgress(worker);
     if (offer && pinned(worker,latest)) offer=null;
     // Another window (including update.html) may start a different build
     // after this window saw a failed deployment. Re-check the server pin
@@ -253,6 +260,10 @@ async function reusableFile(existing,url,expected,keep=false) {
   }
   async function check(byUser=false,approved=null) {
     if (!supported || checking || applying) return;
+    if (installing()) {
+      requestProgress(installing());
+      return refresh();
+    }
     if (byUser) manual=true;
     checking=true;confirmed=false;progress=null;issue='';latest=null;offer=null;
     paint();
@@ -401,6 +412,7 @@ async function reusableFile(existing,url,expected,keep=false) {
       }
     }
     if (data.type==='YACKTAIL_FAILED') {
+      progress=null;
       lastFailure={release:data.release,at:Date.now()};
       issue=failedNotice;
     }
