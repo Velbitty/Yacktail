@@ -266,6 +266,11 @@ textarea{resize:vertical}
 .prose .install-info p{margin:0}
 #install-version{font-size:14px;color:var(--pencil);font-variant-numeric:tabular-nums}
 #install-state{font-weight:700}
+#install-size{display:flex;align-items:baseline;justify-content:space-between;flex-wrap:wrap;gap:3px 12px;
+  margin-top:9px;padding-top:9px;border-top:1px solid var(--line);font-size:14px;font-weight:650;font-variant-numeric:tabular-nums}
+#install-size strong{font-size:18px;white-space:nowrap}
+#install-size small{width:100%;font-size:13px;font-weight:480}
+#install-download:not([hidden]) ~ #install-check{margin-top:0}
 #install-progress{width:100%;height:10px;accent-color:var(--blue)}
 #install-warning{margin-bottom:12px}
 #install-apply,#install-check{min-height:42px}
@@ -1772,7 +1777,7 @@ body.guide{padding:0 env(safe-area-inset-right) env(safe-area-inset-bottom) env(
   <path d="M35 1.8q.5 6 5.2 6.7Q35.6 9 35 15q-.8-5.9-5.4-6.5Q34 7.7 35 1.8Z" fill="currentColor" stroke-width="1.6"/>
   <path d="M30 29.8v8m-4-4h8" stroke-width="2.6"/>
 </svg>
-Yacktail<small>v0.1.14</small></a>
+Yacktail<small>v0.1.15</small></a>
     <h1>약테일 도움말</h1>
     <div class="tools"><a class="help-return" href="./index.html"><span>앱으로<span class="help-back-label"> 돌아가기</span></span><svg class="i" aria-hidden="true"><use href="#arrow"/></svg></a><div class="themes" role="radiogroup" aria-label="화면 테마"><button type="button" role="radio" data-theme-choice="system" aria-label="시스템 설정 따름" title="시스템 설정 따름" aria-checked="false"><svg class="i" aria-hidden="true"><use href="#auto"/></svg></button><button type="button" role="radio" data-theme-choice="light" aria-label="밝게" title="밝게" aria-checked="false"><svg class="i" aria-hidden="true"><use href="#light"/></svg></button><button type="button" role="radio" data-theme-choice="dark" aria-label="어둡게" title="어둡게" aria-checked="false"><svg class="i" aria-hidden="true"><use href="#dark"/></svg></button></div></div>
   </div>
@@ -1946,8 +1951,9 @@ Yacktail<small>v0.1.14</small></a>
 </section>
 <section class="help-entry" id="help-offline">
 <h3 tabindex="-1">앱 설치, 오프라인과 업데이트</h3>
-<p><b>업데이트 페이지 열기</b>를 누르면 기기에 저장된 버전과 서버 버전을 비교할 수 있습니다. 파일 확인이 끝나면 <b>업데이트 하기</b>를 누르세요. <b>앱 설치하기</b>는 홈 화면이나 앱 목록에 약테일을 추가할 때 사용합니다.</p>
-<p>HTTPS 또는 localhost에서 앱 설치 메뉴를 열고 오프라인 실행 준비 완료를 확인하세요. 업데이트 확인을 누르면 서버 버전과 준비 상태를 볼 수 있습니다. 필요한 기록을 보관한 다음 새 버전 적용을 누르세요. 기존에 열어 둔 다른 창은 자동으로 새로고침되지 않습니다. 설치하지 않아도 단일 파일 yacktail.html에서 내장 자료를 볼 수 있습니다.</p>
+<p>처음에는 인터넷에 연결하고 앱 설치 메뉴에서 <b>오프라인 실행 준비 완료</b>를 확인하세요. <b>앱 설치하기</b>로 홈 화면이나 앱 목록에 약테일을 추가할 수 있습니다.</p>
+<p><b>업데이트 확인</b>을 누르면 기기에 저장된 버전과 서버 버전을 비교합니다. 새 버전이 있으면 새로 받을 파일 수와 총용량을 확인한 뒤 <b>업데이트 받기</b>를 누르세요. 그대로 쓰는 파일과 별도 설치 자료는 합계에서 뺍니다. 압축 전 파일 크기이므로 실제 데이터 사용량은 다를 수 있습니다.</p>
+<p>파일 확인이 끝나면 필요한 기록을 보관하고 앱에서 <b>새 버전 적용</b>을 누르세요. <b>업데이트 페이지 열기</b>로 연 별도 페이지에서는 <b>업데이트 하기</b>를 누릅니다. 다른 창의 입력은 유지됩니다. 단일 파일 yacktail.html은 새로 내려받아야 합니다.</p>
 </section>
 </section>
 <section class="help-section"><h2 tabindex="-1">안전과 상담</h2>
@@ -2114,7 +2120,7 @@ Yacktail<small>v0.1.14</small></a>
 </div>
 
 </main>
-<footer class="help-footer"><span>Yacktail v0.1.14</span><a href="./OFL.txt">서체 라이선스</a><a href="./E5-MIT.txt">E5 라이선스</a><a href="./dictation-NOTICES.txt">음성 인식</a><a href="./voice-NOTICES.txt">음성 합성</a></footer>
+<footer class="help-footer"><span>Yacktail v0.1.15</span><a href="./OFL.txt">서체 라이선스</a><a href="./E5-MIT.txt">E5 라이선스</a><a href="./dictation-NOTICES.txt">음성 인식</a><a href="./voice-NOTICES.txt">음성 합성</a></footer>
 <dialog id="usage-info" aria-labelledby="usage-title">
   <div class="dialog-head">
     <h2 id="usage-title">복약 설명과 복약 지도</h2>
